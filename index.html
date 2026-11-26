@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ライフプラン問診票｜fulfull</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0E7C86;--deep:#0A5A62;--ink:#1C3236;--ink2:#4A6468;--soft:#EEF6F7;--line:#D5E4E6;--gold:#A87A1F;--goldfill:#D9A441;--goldbg:#FBF4E3;--bg:#fff;--card:#fff;--green:#06C755;--dot:#DCE9EB;--warn:#C0532E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--teal:#4FB8C1;--deep:#7FD3DA;--ink:#E6F1F2;--ink2:#B5C9CC;--soft:#12272A;--line:#27454A;--gold:#E2B85A;--goldfill:#D9A441;--goldbg:#2C2410;--bg:#0C1A1C;--card:#122426;--dot:#1B3236}}
+*{box-sizing:border-box}
+body,p,li,label,div,span,b,h1,h2,h3{text-wrap:pretty}
+body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1.6px,transparent 1.6px);background-size:22px 22px;color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;font-size:18px;font-weight:500;line-height:1.8;overflow-x:hidden;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 130px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 9px}
+.top .in{max-width:640px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px}
+.top .lab{flex:1;min-width:0}
+.steplabel{font-size:15px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{display:flex;gap:4px;margin-top:6px}
+.prog span{flex:1;height:9px;border-radius:999px;background:var(--line)}
+.prog span.on{background:var(--teal)}
+.prog span.done{background:var(--goldfill)}
+.tocb{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--deep);border-radius:999px;padding:4px 12px;cursor:pointer;flex:none}
+.head{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin:22px 0 8px}
+.head svg{width:96px;height:96px;display:block}
+.head h2{font-size:clamp(23px,5vw,30px);font-weight:900;color:var(--deep);line-height:1.35;margin:0}
+.head p{margin:4px 0 0;font-size:16px;color:var(--ink2)}
+.q{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 16px 4px;margin:14px 0;box-shadow:0 6px 18px rgba(14,124,134,.06)}
+.q>.t{font-weight:900;font-size:19px;color:var(--deep);display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.q>.t .no{width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.q>.t .del{margin-left:auto;font:inherit;font-size:13px;font-weight:700;background:none;border:2px solid var(--line);color:var(--ink2);border-radius:999px;padding:0 10px;cursor:pointer}
+.sub{font-size:16px;font-weight:900;color:var(--teal);margin:18px 4px 0}
+.f{margin:0 0 14px}
+.f>.lb{display:block;font-size:15px;font-weight:700;margin:0 0 4px;color:var(--ink)}
+.f .hint{font-size:14px;color:var(--ink2);margin-top:2px;line-height:1.6}
+.row{display:flex;align-items:center;gap:8px}
+.row input,.row select{font:inherit;font-size:22px;font-weight:900;width:100%;min-width:0;padding:7px 12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);line-height:1.35;height:auto}
+.row input.r{text-align:right}
+.row input.txt{font-size:18px;font-weight:700}
+.row input[type=month],.row input[type=date]{font-size:18px;font-weight:700}
+.row input:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px var(--soft)}
+.row input.later{border-style:dashed}
+.row .u,.row .pre{font-weight:700;color:var(--ink2);white-space:nowrap;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .row input{font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chips button{font:inherit;font-size:15px;font-weight:700;padding:5px 13px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--deep);cursor:pointer;line-height:1.6}
+.chips button.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.chips button.na{border-style:dashed;color:var(--ink2)}
+.chips button.na.sel{background:var(--ink2);border-color:var(--ink2);color:#fff;border-style:solid}
+.f>.chips{margin-top:2px}
+textarea{font:inherit;font-size:17px;width:100%;min-height:96px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);color:var(--ink);display:block}
+.calc{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 14px;margin:0 0 14px;font-size:15px;font-weight:700;color:var(--ink2)}
+.calc b{font-size:20px;color:var(--deep);white-space:nowrap}
+.exp{padding:10px 0;border-bottom:1px dashed var(--line)}
+.exp:last-child{border-bottom:none}
+.exp .nm{font-weight:900;color:var(--deep);font-size:16px}
+.exp .nm small{font-weight:500;color:var(--ink2);font-size:13px;margin-left:6px}
+.exp .row input{max-width:190px}
+.exp .yr{font-size:13px;color:var(--ink2);margin-left:auto;white-space:nowrap}
+.add{display:block;width:100%;font:inherit;font-size:17px;font-weight:900;border:2px dashed var(--teal);background:var(--card);color:var(--deep);border-radius:18px;padding:12px;margin:12px 0;cursor:pointer}
+.safe{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:16px;padding:12px 16px;font-size:15px;color:var(--ink);margin:14px 0}
+.safe b{color:var(--deep)}
+.ok{background:var(--goldbg);border:2px solid var(--goldfill);border-radius:16px;padding:12px 16px;font-size:15px;margin:12px 0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.pick button{font:inherit;font-size:20px;font-weight:900;padding:16px 10px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--deep);cursor:pointer;line-height:1.4}
+.pick button small{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+.pick button.sel{border-color:var(--teal);background:var(--soft);box-shadow:0 0 0 3px var(--teal) inset}
+.navbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.navbar .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.btn{font:inherit;font-size:18px;font-weight:900;padding:12px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--deep);cursor:pointer;flex:1}
+.btn.main{background:var(--teal);border-color:var(--teal);color:#fff;flex:2}
+.btn.line{background:var(--green);border-color:var(--green);color:#fff;width:100%;font-size:20px;padding:15px 18px;display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+.btn.line svg{width:28px;height:28px;flex:none}
+.btn.wide{width:100%;margin:6px 0}
+.saved{font-size:12px;color:var(--ink2);text-align:center;margin-top:3px;min-height:15px}
+.sum{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 16px;margin:12px 0}
+.sum h3{font-size:17px;color:var(--teal);margin:6px 0 2px}
+.sum h4{font-size:15px;color:var(--deep);margin:10px 0 0}
+.sum .line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.sum .line span{color:var(--ink2);flex:none;max-width:48%}
+.sum .line b{text-align:right;white-space:pre-wrap;word-break:break-all}
+.toc{position:fixed;inset:0;background:rgba(10,30,34,.45);z-index:20;display:none}
+.toc.on{display:block}
+.toc .pn{position:absolute;right:0;top:0;bottom:0;width:min(86vw,360px);background:var(--bg);overflow:auto;padding:16px}
+.toc h3{margin:0 0 8px;font-size:18px;color:var(--deep)}
+.toc a{display:block;padding:7px 10px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:15px}
+.toc a.cur{background:var(--soft);font-weight:900}
+.toc a small{color:var(--teal);display:block;font-size:12px;font-weight:900;margin-top:6px}
+.toc a.done::after{content:" ✓";color:var(--goldfill);font-weight:900}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:8px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
+.toast.on{opacity:1}
+.clr{background:none;border:none;font:inherit;font-size:14px;color:var(--warn);text-decoration:underline;cursor:pointer;padding:8px 0;display:block;margin:18px auto 0}
+.part{font-size:14px;font-weight:900;color:var(--gold);margin:10px 0 0}
+@media (max-width:480px){.head{grid-template-columns:80px 1fr}.head svg{width:80px;height:80px}.q{padding:14px 13px 4px}}
+@media print{.top,.navbar,.noprint{display:none!important}body{background:#fff}.wrap{padding-bottom:0}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><div class="lab"><div class="steplabel" id="sl"></div><div class="prog" id="prog"></div></div><button class="tocb" id="tocBtn" type="button">目次</button></div></div>
+<main class="wrap" id="page"></main>
+<div class="navbar"><div class="in">
+  <button class="btn" id="prev" type="button">もどる</button>
+  <button class="btn main" id="next" type="button">次へ</button>
+</div><div class="saved" id="saved"></div></div>
+<div class="toc" id="toc"><div class="pn" id="tocPn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+const LINE_URL='https://lin.ee/P1ODClo';
+/* GoogleシートのウェブアプリURL（手順書の5で出てくるURLをここに入れる）。空なら「LINEで送る」だけになる */
+const SHEET_URL='https://script.google.com/macros/s/AKfycbxxNZxVe_LDOJKQ9vP6vWoS3w_SUgkMCLHl3Xhpw0Y9Q9-UlQGaZQzxIpg04nwESWQ1/exec';
+const KEY='cf_hearing_v1';
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){S={};}
+
+/* まどいぬ（家計入力ページと同じ絵） */
+const DOG_BODY='<g stroke="#3A3A3A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="124" cy="266" rx="20" ry="9" fill="#fff"/><ellipse cx="180" cy="266" rx="20" ry="9" fill="#fff"/><path d="M92 118C84 72 128 52 158 55C208 60 231 96 226 148C236 196 224 252 168 259C118 265 80 246 77 200C75 170 94 150 92 118Z" fill="#fff"/><path d="M103 90C80 94 70 128 83 146C96 140 104 118 113 99Z" fill="#fff"/><path d="M206 84C230 88 241 121 228 139C215 132 206 110 199 93Z" fill="#fff"/><ellipse cx="110" cy="150" rx="13" ry="7" fill="#F4C6BE" stroke="none"/><ellipse cx="206" cy="148" rx="13" ry="7" fill="#F4C6BE" stroke="none"/><path d="M82 170Q140 182 196 206" fill="none" stroke="#2F6FC4" stroke-width="8"/><rect x="180" y="198" width="54" height="44" rx="12" fill="#E2ECF8" stroke-width="5"/><path d="M182 214H232" stroke-width="4"/><path d="M197 228C194 220 202 216 208 217C215 218 220 222 218 229C216 236 206 238 201 235C198 233 198 231 197 228Z" fill="#fff" stroke-width="3"/><circle cx="208" cy="227" r="5" fill="#F2C230" stroke="none"/></g>';
+const DOG={
+ base:'<path d="M80 196Q60 200 58 218M224 190Q244 196 246 214"/>'+DOG_BODY+'<circle cx="132" cy="128" r="6.5" fill="#3A3A3A" stroke="none"/><circle cx="186" cy="126" r="6.5" fill="#3A3A3A" stroke="none"/><path d="M152 146Q159 152 166 146" stroke-width="5"/>',
+ ureshi:'<path d="M80 196Q60 200 58 218M224 190Q244 196 246 214"/>'+DOG_BODY+'<path d="M122 130Q132 120 142 130M176 128Q186 118 196 128" stroke-width="5.5"/><path d="M128 136Q122 162 130 178M190 134Q198 160 190 176" stroke="#2F6FC4" stroke-width="6" opacity=".75"/><path d="M150 146Q159 158 168 146Z" fill="#fff" stroke-width="5"/>',
+ ganbaru:'<path d="M80 196Q60 200 58 218M224 186Q246 168 248 140"/><circle cx="249" cy="132" r="11" fill="#fff" stroke-width="6"/>'+DOG_BODY+'<path d="M122 122L140 130M196 120L178 128" stroke-width="5.5"/><circle cx="133" cy="136" r="5.5" fill="#3A3A3A" stroke="none"/><circle cx="185" cy="134" r="5.5" fill="#3A3A3A" stroke="none"/><path d="M152 152H166" stroke-width="5"/><path d="M232 70Q242 56 238 46Q226 58 232 70Z" fill="#E2ECF8" stroke="#2F6FC4" stroke-width="4"/>',
+ think:'<path d="M80 196Q60 200 58 218M224 190Q206 176 196 160"/>'+DOG_BODY+'<circle cx="138" cy="120" r="6" fill="#3A3A3A" stroke="none"/><circle cx="192" cy="118" r="6" fill="#3A3A3A" stroke="none"/><circle cx="160" cy="150" r="5" fill="none" stroke-width="4.5"/><text x="236" y="70" font-size="54" font-weight="900" fill="#2F6FC4" stroke="none" font-family="Zen Maru Gothic,sans-serif">?</text>'
+};
+const dog=k=>'<svg viewBox="30 30 240 250" fill="none" stroke="#3A3A3A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="まどいぬ">'+DOG[k||'base']+'</svg>';
+const LINE_ICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M24 6C12.4 6 3 13.6 3 23c0 8.4 7.5 15.4 17.6 16.8.7.1 1.6.5 1.9 1 .2.5.1 1.2.1 1.7l-.3 1.8c-.1.5-.4 2.1 1.8 1.1 2.3-1 12.3-7.2 16.8-12.4C44.1 29.6 45 26.4 45 23 45 13.6 35.6 6 24 6z"/><path fill="#06C755" d="M37.6 28.4h-5.9c-.2 0-.4-.2-.4-.4v-9.2c0-.2.2-.4.4-.4h5.9c.2 0 .4.2.4.4v1.5c0 .2-.2.4-.4.4h-4v1.6h4c.2 0 .4.2.4.4v1.5c0 .2-.2.4-.4.4h-4v1.6h4c.2 0 .4.2.4.4V28c0 .2-.2.4-.4.4zM15.6 28.4c.2 0 .4-.2.4-.4v-1.5c0-.2-.2-.4-.4-.4h-4v-7.3c0-.2-.2-.4-.4-.4H9.7c-.2 0-.4.2-.4.4V28c0 .2.2.4.4.4h5.9zM19.1 18.4h-1.5c-.2 0-.4.2-.4.4V28c0 .2.2.4.4.4h1.5c.2 0 .4-.2.4-.4v-9.2c0-.2-.2-.4-.4-.4zM29.2 18.4h-1.5c-.2 0-.4.2-.4.4v5.5l-4.2-5.7-.1-.1h-1.6c-.2 0-.4.2-.4.4V28c0 .2.2.4.4.4h1.5c.2 0 .4-.2.4-.4v-5.5l4.2 5.7.1.1h1.6c.2 0 .4-.2.4-.4v-9.2c0-.2-.2-.4-.4-.3z"/></svg>';
+
+/* ---------- 値のあつかい ---------- */
+const get=k=>S[k]===undefined?'':S[k];
+function set(k,v){ if(v===''||v===null||v===undefined||(Array.isArray(v)&&!v.length)) delete S[k]; else S[k]=v; }
+let saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{ try{localStorage.setItem(KEY,JSON.stringify(S));
+    const t=new Date(); document.getElementById('saved').textContent='この端末に保存しました '+t.getHours()+':'+String(t.getMinutes()).padStart(2,'0'); }catch(e){} },250);
+}
+const toHalf=s=>String(s).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+const n=k=>{const v=parseFloat(toHalf(get(k)).replace(/[^0-9.\-]/g,''));return isFinite(v)?v:0;};
+const fmt=x=>(Math.round(x*10)/10).toLocaleString('ja-JP');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ageOf(ym){
+  if(!ym) return null; const m=/^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(ym); if(!m) return null;
+  const t=new Date(), mo=+m[2], d=m[3]?+m[3]:1; let a=t.getFullYear()-(+m[1]);
+  if(t.getMonth()+1<mo||(t.getMonth()+1===mo&&t.getDate()<d)) a--; return a;
+}
+
+/* ---------- 部品（入力画面と、送る文の両方をつくる） ---------- */
+let MODE='form', OUT=[], CID=0;
+function line(label,val){ if(val!==''&&val!==undefined&&val!==null&&!(Array.isArray(val)&&!val.length)) OUT.push({l:label,v:Array.isArray(val)?val.join('、'):String(val)}); }
+function q(title,fn,o={}){
+  if(MODE==='sum'){OUT.push({h:title});fn();return '';}
+  return `<div class="q">${title?`<div class="t">${o.no?`<span class="no">${o.no}</span>`:''}<span>${esc(title)}</span>${o.del?`<button type="button" class="del" data-del="${o.del[0]}" data-i="${o.del[1]}">けす</button>`:''}</div>`:''}${fn()}</div>`;
+}
+const fld=(label,inner,o)=>`<div class="f">${label?`<span class="lb">${esc(label)}</span>`:''}${inner}${o&&o.hint?`<div class="hint">${o.hint}</div>`:''}</div>`;
+function chipRow(k,opts,o={}){
+  const v=get(k); const on=x=>o.multi?(Array.isArray(v)&&v.includes(x)):String(v)===String(x);
+  return `<div class="chips">${opts.map(x=>`<button type="button" class="${on(x)?'sel':''}" data-chip="${k}" data-v="${esc(x)}"${o.multi?' data-multi="1"':''}>${esc(x)}</button>`).join('')}${o.later?`<button type="button" class="na${v==='あとで'?' sel':''}" data-chip="${k}" data-v="あとで">あとで</button>`:''}</div>`;
+}
+function txt(k,label,o={}){
+  if(MODE==='sum'){line(label,get(k));return '';}
+  return fld(label,`<div class="row"><input class="txt" type="${o.type||'text'}" data-k="${k}" value="${esc(get(k))}" placeholder="${esc(o.ph||'')}" autocomplete="off"></div>`,o);
+}
+/* 数字の欄。o.c にボタン用の数字、o.later で「あとで」 */
+function num(k,label,u,o={}){
+  const v=get(k);
+  if(MODE==='sum'){line(label,v===''?'':v==='あとで'?'あとで':(o.pre||'')+v+(u||''));return '';}
+  return fld(label,`<div class="row">${o.pre?`<span class="pre">${o.pre}</span>`:''}<input class="r${v==='あとで'?' later':''}" type="text" inputmode="decimal" data-k="${k}" value="${v==='あとで'?'':esc(v)}" placeholder="${v==='あとで'?'あとで':esc(o.ph||'')}" autocomplete="off">${u?`<span class="u">${u}</span>`:''}</div>${o.c||o.later?chipRow(k,o.c||[],{later:o.later}):''}`,o);
+}
+function area(k,label,o={}){
+  if(MODE==='sum'){line(label,get(k));return '';}
+  return fld(label,`${o.c?`<div class="chips" style="margin:0 0 8px">${o.c.map(x=>`<button type="button" data-append="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}<textarea data-k="${k}" placeholder="${esc(o.ph||'')}">${esc(get(k))}</textarea>`,o);
+}
+function month(k,label,o={}){
+  if(MODE==='sum'){const v=get(k);line(label,v?v.replace('-','年')+'月':'');return '';}
+  return fld(label,`<div class="row"><input type="month" data-k="${k}" value="${esc(get(k))}"></div>`,o);
+}
+function day(k,label,o={}){
+  if(MODE==='sum'){const v=get(k),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);line(label,m?m[1]+'年'+(+m[2])+'月'+(+m[3])+'日':v);return '';}
+  return fld(label,`<div class="row"><input type="date" data-k="${k}" value="${esc(get(k))}"></div>`,o);
+}
+function chips(k,label,opts,o={}){
+  if(MODE==='sum'){line(label,get(k));return '';}
+  return fld(label,chipRow(k,opts,o),o);
+}
+function party(k,label){
+  return chips(k,label,['本人','本人以外'])+(get(k)==='本人以外'?txt(k+'_n',label+'はどなた？',{ph:'例：妻、夫、子'}):'');
+}
+const two=(a,b)=>MODE==='sum'?'':`<div class="two">${a}${b}</div>`;
+function calc(label,val,u){
+  if(MODE==='sum'){ if(val) line(label,fmt(val)+(u||'')); return ''; }
+  return `<div class="calc" data-cid="${CID++}"><span>${esc(label)}</span><b>${fmt(val)}${u||''}</b></div>`;
+}
+const safe=h=>MODE==='sum'?'':`<div class="safe"><span>💡</span><div>${h}</div></div>`;
+const subh=t=>{ if(MODE==='sum'){OUT.push({h:t});return '';} return `<div class="sub">${esc(t)}</div>`; };
+const cnt=p=>parseInt(get(p+'.n')||'0',10)||0;
+function rep(p,max,name,fn,o={}){
+  const c=cnt(p); let h='';
+  for(let i=0;i<c;i++){ h+=q(name(i),()=>fn(i,p+'.'+i),{del:[p,i],no:i+1}); }
+  if(MODE==='sum') return '';
+  if(c<max) h+=`<button type="button" class="add" data-add="${p}">＋ ${esc(o.addLabel||'追加する')}</button>`;
+  return h;
+}
+function delItem(p,i){
+  const c=cnt(p), pre=j=>p+'.'+j+'.';
+  for(let j=i;j<c;j++){
+    Object.keys(S).filter(k=>k.startsWith(pre(j))).forEach(k=>delete S[k]);
+    if(j+1<c) Object.keys(S).filter(k=>k.startsWith(pre(j+1))).forEach(k=>{S[pre(j)+k.slice(pre(j+1).length)]=S[k];});
+  }
+  set(p+'.n',c-1>0?String(c-1):'');
+}
+
+/* ---------- 家族のよび方 ---------- */
+const single=()=>get('fam.mar')==='1';
+const P1='わたし', P2='パートナー';
+const people=()=>single()?[['h',P1]]:[['h',P1],['w',P2]];
+const kids=()=>parseInt(get('fam.kids')||'0',10)||0;
+const KN=['第一子','第二子','第三子'];
+const kidName=i=>{const nn=get('fam.c'+i+'.nick');return KN[i-1]+(nn?'（'+nn+'）':'');};
+const hasOther=()=>get('inc.o.has')==='いる';
+const cars=()=>({'1台':1,'2台':2}[get('car.n')]||0);
+const ownHouse=()=>get('house.type')==='持ち家';
+const wantBuy=()=>get('house.buy')==='あり';
+/* 2人分を横にならべる数字の欄 */
+function pair(k,label,u,o={}){
+  if(single()) return num(k+'.h',label,u,o);
+  if(MODE==='sum'){ num(k+'.h',label+'（'+P1+'）',u); num(k+'.w',label+'（'+P2+'）',u); return ''; }
+  return fld(label,`<div class="two">${num(k+'.h',P1,u)}${num(k+'.w',P2,u)}</div>`,o);
+}
+
+/* ---------- 質問（問診票の順） ---------- */
+function personBlock(p,label){
+  return q(label,()=>
+    txt(p+'.name','お名前',{ph:'例：山田 太郎'})+
+    txt(p+'.kana','ふりがな',{ph:'例：やまだ たろう'})+
+    txt(p+'.nick','ニックネーム',{ph:'呼ばれたい名前'})+
+    chips(p+'.sex','性別',['男性','女性','答えない'])+
+    day(p+'.birth','生年月日')+
+    (ageOf(get(p+'.birth'))!==null?calc('いまの年齢',ageOf(get(p+'.birth')),'歳'):'')+
+    txt(p+'.hobby','趣味・関心',{ph:'例：キャンプ、料理'})
+  );
+}
+const EXP=[
+  ['food','食費','外食も含む',[3,5,6,8,10]],['water','水道代','2か月分÷2',[0.3,0.5,0.8]],['energy','光熱費','電気・ガス',[1,1.5,2,3]],
+  ['furn','家具・家電費','買い替えの積立',[0,0.3,0.5,1]],['social','交際費','冠婚葬祭など',[0,0.5,1,2]],['med','医療費','病院・常備薬',[0,0.3,0.5,1]],
+  ['misc','雑費','日用品・服など',[1,2,3,5]],['trans','交通費','ガソリン・高速・電車',[0.5,1,2,3]],['ins','掛け捨て保険料','生命・損害保険',[0,0.5,1,2,3]],
+  ['net','通信費','ネット・固定電話',[0,0.3,0.5]],['mobile','携帯電話代','家族みんなの分',[0.5,1,1.5,2]],['poc1','お小遣い（わたし）','',[0,1,2,3,5]],
+  ['poc2','お小遣い（家族）','',[0,1,2,3,5]],['lesson','習い事・会費','町内会費なども',[0,0.5,1,2,3]],['other','その他・使いみち不明','',[0,1,2,3]]
+];
+const SAV=[['dep','預貯金',[50,100,300,500,1000]],['stock','株式',[0,50,100,300]],['mrf','証券会社MRF',[0,10,50,100]],['fund','投資信託（NISAなど）',[0,50,100,300]],['fx','外貨預金',[0,50,100]],['ins','積立保険（払込が終わったもの）',[0,50,100,300]],['zaikei','財形貯蓄',[0,50,100,300]],['other','その他（iDeCoなど）',[0,50,100,300]]];
+const FSAV=['円預金','株式','証券会社MRF','投資信託（つみたてNISAなど）','外貨預金','積立保険','その他（財形・iDeCoなど）'];
+const INS_KIND=['生命保険（死亡）','医療保険','がん保険','収入保障保険','学資保険','個人年金保険','傷害保険','損害保険（賠償・自転車等）','火災保険（家財・地震等）','共済','その他'];
+
+function insPage(who){
+  return ()=>safe('<b>保険証券</b>や「ご契約内容のお知らせ」を見ながら入れると、かんたんです。わからない所は空けたままで大丈夫です。')+
+    rep('ins.'+who,8,i=>(get('ins.'+who+'.'+i+'.kind')||'保険')+(get('ins.'+who+'.'+i+'.co')?'（'+get('ins.'+who+'.'+i+'.co')+'）':''),(i,p)=>{
+      const fire=get(p+'.kind')==='火災保険（家財・地震等）';
+      const pay=get(p+'.pay');
+      const yr=pay==='月払い'?n(p+'.prem')*12:pay==='年払い'?n(p+'.prem'):0;
+      return chips(p+'.kind','保険の種類',INS_KIND)+
+        txt(p+'.co','保険会社',{ph:'例：〇〇生命'})+
+        party(p+'.holder','契約者')+
+        (fire?chips(p+'.prop','対象の物件',['持ち家','賃貸']):party(p+'.insured','被保険者'))+
+        party(p+'.benef','受取人')+
+        month(p+'.date','契約した年月')+
+        two(num(p+'.term','支払い期間','年間'),num(p+'.termAge','または','歳まで'))+
+        area(p+'.cover','保険金・給付金・特約',{ph:'例：死亡 1000万円／入院 日額5000円／がん一時金 100万円'})+
+        chips(p+'.pay','払い方',['月払い','年払い','一括'])+
+        num(p+'.prem','保険料（1回あたり）','円')+
+        (yr?calc('1年でいくら',yr,'円'):'')+
+        chips(p+'.mat','満期',['終身','満期あり'])+
+        (get(p+'.mat')==='満期あり'?txt(p+'.matTo','満期はいつ？',{ph:'例：2045年／65歳まで'}):'')+
+        area(p+'.memo','メモ');
+    },{addLabel:'保険を追加する'});
+}
+
+const PAGES=[
+ {id:'start',sec:'はじめに',dog:'base',title:'はじめに',desc:'キャッシュフロー表（これからのお金の見通し）をつくるための質問です。わかる所だけで大丈夫です。',r:()=>{
+   if(MODE==='sum') return '';
+   return q('どなたの分を入れますか',()=>`<div class="pick">
+       <button type="button" class="${get('fam.mar')==='1'?'sel':''}" data-pick="fam.mar" data-v="1">1人で<small>わたしの分だけ</small></button>
+       <button type="button" class="${get('fam.mar')==='2'?'sel':''}" data-pick="fam.mar" data-v="2">2人で<small>わたし＋パートナー</small></button></div><div style="height:14px"></div>`,{no:1})+
+   `<div class="safe"><span>🔒</span><div><b>キャッシュフロー表をつくるため、お名前・ご住所・ご連絡先もおうかがいします。</b><br>入れた内容は、送るまでこの端末の中だけに保存されます。最後に「送る」を押したときだけ、杉浦に届きます。ライフプランの作成とご相談のためだけに使い、ほかの目的には使いません。</div></div>
+    <div class="ok">📋 あると便利なもの：源泉徴収票、ねんきん定期便、保険証券、ローンの返済予定表、通帳<br>⏱ 少し長いので、途中でやめても大丈夫。次に開くと続きから入れられます。</div>`;
+ }},
+ /* ご家族情報 */
+ {id:'fam1',sec:'ご家族',dog:'ureshi',title:'ご家族のこと',desc:'いま一緒に住んでいる方、これから一緒に住む方、生計を一緒にしている方を教えてください。',r:()=>
+   people().map(([w,l],i)=>personBlock('fam.'+w,l)).join('')
+ },
+ {id:'fam2',sec:'ご家族',dog:'ureshi',title:'お子さま',desc:'これから生まれる予定のお子さまも入れてください。',r:()=>
+   (MODE==='sum'?(line('お子さまの人数',get('fam.kids')?get('fam.kids')+'人':''),''):chips('fam.kids','お子さまの人数',['0','1','2','3'],{hint:'0＝いない・予定なし'}))+
+   [1,2,3].filter(i=>i<=kids()).map(i=>q(KN[i-1],()=>
+     txt('fam.c'+i+'.name','お名前')+
+     txt('fam.c'+i+'.kana','ふりがな')+
+     txt('fam.c'+i+'.nick','ニックネーム')+
+     chips('fam.c'+i+'.sex','性別',['男の子','女の子','まだわからない'])+
+     day('fam.c'+i+'.birth','生年月日（予定日でもOK）')+
+     (ageOf(get('fam.c'+i+'.birth'))!==null&&ageOf(get('fam.c'+i+'.birth'))>=0?calc('いまの年齢',ageOf(get('fam.c'+i+'.birth')),'歳'):'')+
+     txt('fam.c'+i+'.hobby','趣味・関心'),{no:i})).join('')
+ },
+ {id:'fam3',sec:'ご家族',dog:'ureshi',title:'同居の方・ペット',desc:'いなければ、そのまま「次へ」で大丈夫です。',r:()=>
+   subh('同居の方')+
+   rep('fam.l',2,i=>'同居の方',(i,p)=>txt(p+'.name','お名前')+txt(p+'.kana','ふりがな')+txt(p+'.rel','続柄',{ph:'例：父、母'})+chips(p+'.sex','性別',['男性','女性'])+day(p+'.birth','生年月日')+txt(p+'.hobby','趣味・関心'),{addLabel:'同居の方を追加する'})+
+   subh('ペット')+
+   rep('fam.pet',2,i=>'ペット',(i,p)=>txt(p+'.name','名前')+txt(p+'.kind','種類',{ph:'例：犬（柴犬）'})+num(p+'.age','年齢','歳'),{addLabel:'ペットを追加する'})
+ },
+ {id:'contact',sec:'ご家族',dog:'base',title:'ご連絡先',desc:'キャッシュフロー表のお渡しやご連絡に使います。',r:()=>
+   q('ご住所',()=>txt('ct.zip','郵便番号',{ph:'例：123-4567',type:'tel'})+txt('ct.addr','ご住所',{ph:'都道府県から'}),{no:1})+
+   q('お電話番号（携帯）',()=>txt('ct.tel.h',P1,{type:'tel',ph:'例：090-1234-5678'})+(single()?'':txt('ct.tel.w',P2,{type:'tel'})),{no:2})+
+   q('メールアドレス',()=>txt('ct.mail.h',P1,{type:'email'})+(single()?'':txt('ct.mail.w',P2,{type:'email'})),{no:3})
+ },
+ {id:'value',sec:'ご家族',dog:'ureshi',title:'我が家の大切にしたいこと',r:()=>
+   q('',()=>area('value','我が家の大切にしたいことは…',{ph:'例：家族みんなで年に1回は旅行に行くこと',c:['家族の時間','子どもの教育','健康','旅行・趣味','早めのリタイア','安心できる老後']}))
+ },
+ /* 教育 */
+ ...[1,2,3].map(i=>({id:'edu'+i,sec:'教育',dog:'think',title:()=>kidName(i)+'の教育',when:()=>kids()>=i,
+   desc:'人生の三大支出のひとつが教育費です。先のことはわからなくて大丈夫。いまの希望を教えてください。',r:()=>{
+   const p='edu.'+i;
+   const st=(k,label,opts,no,extra)=>q(label,()=>chips(p+'.'+k,'公立・私立',opts)+(extra?extra():'')+
+     two(num(p+'.'+k+'.les','習い事（年額）','万円'),num(p+'.'+k+'.ent','入学一時金','万円')),{no});
+   return st('kg','幼稚園・保育園',['公立','私立','行かない'],1,()=>num(p+'.kg.y','通う年数','年',{c:[1,2,3]}))+
+     st('es','小学校',['公立','私立'],2)+
+     st('js','中学校',['公立','私立'],3)+
+     st('hs','高校',['公立','私立','進学しない'],4)+
+     q('大学・専門学校',()=>chips(p+'.un','進路',['国公立大学','私立大学','専門・短大','進学しない','まだわからない'])+
+       chips(p+'.un.f','文系・理系',['文系','理系','わからない'])+
+       chips(p+'.un.h','通い方',['自宅から','下宿・一人暮らし'])+
+       chips(p+'.un.ab','留学',['考えている','考えていない'])+
+       two(num(p+'.un.les','習い事など（年額）','万円'),num(p+'.un.ent','入学一時金・引っ越し','万円')),{no:5});
+ }})),
+ /* 世帯収入 */
+ ...['h','w'].map(w=>({id:'inc'+w,sec:'収入',dog:'ganbaru',title:()=>'お給料（'+(w==='h'?P1:P2)+'）',when:()=>w==='h'||!single(),
+   desc:'手取りはわかる範囲で大丈夫です。源泉徴収票があると正確です。',r:()=>{
+   const p='inc.'+w;
+   const est=n(p+'.mg')*12+n(p+'.bn')*n(p+'.bg');
+   return q('お仕事',()=>chips(p+'.job','職業',['会社員・会社役員','自営業','公務員','パート・アルバイト','専業主婦（夫）','その他'])+
+       (get(p+'.job')==='その他'?txt(p+'.jobx','その他の内容'):'')+txt(p+'.ind','業種',{ph:'例：製造業、医療、IT'}),{no:1})+
+     q('月収（万円）',()=>two(num(p+'.mg','税込','万円'),num(p+'.mn','手取り','万円',{later:true})),{no:2})+
+     q('ボーナス',()=>num(p+'.bn','年に何回','回',{c:[0,1,2]})+two(num(p+'.bg','1回の税込','万円'),num(p+'.bnet','1回の手取り','万円')),{no:3})+
+     q('年収（税込）',()=>num(p+'.yg','','万円',{hint:'源泉徴収票の「支払金額」です',later:true})+(est?calc('月収とボーナスからの目安',est,'万円'):''),{no:4});
+ }})),
+ {id:'inco',sec:'収入',dog:'ganbaru',title:'ほかの働き手',desc:'ご両親やお子さまなど、ほかに家計にお金を入れている方はいますか？',r:()=>{
+   const p='inc.o';
+   return chips(p+'.has','',['いる','いない'])+(hasOther()?
+     q('お仕事',()=>txt(p+'.who','どなた',{ph:'例：父'})+chips(p+'.job','職業',['会社員・会社役員','自営業','公務員','パート・アルバイト','その他'])+txt(p+'.ind','業種'),{no:1})+
+     q('収入',()=>two(num(p+'.mg','月収 税込','万円'),num(p+'.mn','月収 手取り','万円'))+num(p+'.bn','ボーナス 年に何回','回',{c:[0,1,2]})+
+       two(num(p+'.bg','1回の税込','万円'),num(p+'.bnet','1回の手取り','万円'))+num(p+'.yg','年収（税込）','万円'),{no:2}):'');
+ }},
+ {id:'leave',sec:'収入',dog:'ganbaru',title:'育休・産休・休職',desc:'これからの予定がある方、いまお休み中の方は教えてください。',r:()=>
+   chips('lv.has','',['予定はない','予定がある・いまお休み中'])+(get('lv.has')==='予定がある・いまお休み中'?
+   rep('lv',2,i=>'お休みの予定',(i,p)=>chips(p+'.who','どなた',people().map(x=>x[1]))+
+     two(num(p+'.from','休む期間','歳から'),num(p+'.to','','歳まで'))+
+     num(p+'.dec','その間、収入はどのくらい減る？','%減',{hint:'例：育休給付で手取りが2割ほど減る → 20'})+
+     num(p+'.back','復帰する予定','歳')+
+     two(num(p+'.sfrom','時短勤務の期間','歳から'),num(p+'.sto','','歳まで'))+
+     num(p+'.sdec','時短中、収入はどのくらい減る？','%減')+
+     num(p+'.after','復帰後の年収の予定','万円'),{addLabel:'お休みの予定を追加する'}):'')
+ },
+ {id:'future',sec:'収入',dog:'think',title:'これからのお仕事',desc:'引退までのお仕事の見通しを教えてください。だいたいで大丈夫です。',r:()=>
+   [...people(),...(hasOther()?[['o','ほかの働き手']]:[])].map(([w,l],i)=>q(l,()=>{const p='fut.'+w;return(
+     two(num(p+'.pk1','年収がいちばん多くなる年齢','歳'),num(p+'.pk2','それが終わる年齢','歳'))+
+     two(num(p+'.pkI','いちばん多い時の年収（額面）','万円'),num(p+'.afI','その後の年収（額面）','万円'))+
+     num(p+'.ret','退職したい年齢','歳',{c:[55,60,65,70]})+
+     num(p+'.rtm','退職金の予想','万円',{later:true}));},{no:i+1})).join('')
+ },
+ {id:'rehire',sec:'収入',dog:'think',title:'退職したあとのお仕事',desc:'再雇用や、退職後も働くご予定を教えてください。',r:()=>
+   people().map(([w,l],i)=>q(l,()=>{const p='rh.'+w;return chips(p+'.want','退職後も働く？',['働きたい','働かない','まだわからない'])+
+     (get(p+'.want')==='働きたい'?txt(p+'.job','やりたいお仕事')+two(num(p+'.age','働き始める年齢','歳'),num(p+'.end','完全に引退する年齢','歳'))+num(p+'.inc','目標の年収','万円')+area(p+'.memo','メモ'):'');},{no:i+1})).join('')
+ },
+ {id:'oinc',sec:'収入',dog:'ganbaru',title:'お給料以外の収入',desc:'年金・家賃収入・売電収入・副業などがあれば教えてください。下のボタンで追加できます。',r:()=>
+   (MODE==='sum'?'':`<div class="chips">${['年金','家賃収入','売電収入','副業'].map(x=>`<button type="button" data-addwith="oi" data-f="what" data-v="${x}">＋ ${x}</button>`).join('')}</div>`)+
+   rep('oi',6,i=>get('oi.'+i+'.what')||'収入',(i,p)=>txt(p+'.what','内容')+two(num(p+'.m','月収（税込）','万円'),num(p+'.y','年収（税込）','万円')),{addLabel:'自由に追加する'})
+ },
+ /* 毎月の支出 */
+ {id:'exp',sec:'毎月の支出',dog:'base',title:'毎月の支出',desc:'1か月あたりの金額を「万円」で。ボタンを押すと数字が入ります。家賃・住宅ローンは、あとの「住まい」で聞きます。',r:()=>{
+   const tot=EXP.reduce((a,[k])=>a+n('exp.'+k),0);
+   if(MODE==='sum'){OUT.push({h:''});EXP.forEach(([k,l])=>{const v=get('exp.'+k);if(v!=='')line(l,v==='あとで'?'あとで':v+'万円／月');});if(tot)line('合計',fmt(tot)+'万円／月（年 '+fmt(tot*12)+'万円）');return '';}
+   return `<div class="q">${EXP.map(([k,l,s,c])=>`<div class="exp"><div class="nm">${l}${s?`<small>${s}</small>`:''}</div><div class="row"><input class="r${get('exp.'+k)==='あとで'?' later':''}" type="text" inputmode="decimal" data-k="exp.${k}" value="${get('exp.'+k)==='あとで'?'':esc(get('exp.'+k))}" placeholder="${get('exp.'+k)==='あとで'?'あとで':''}" autocomplete="off"><span class="u">万円</span><span class="yr" data-cid="${CID++}">${n('exp.'+k)?'年 '+fmt(n('exp.'+k)*12)+'万円':''}</span></div>${chipRow('exp.'+k,c,{later:true})}</div>`).join('')}</div>`+
+     calc('合計（月）',tot,'万円')+calc('合計（年）',tot*12,'万円');
+ }},
+ {id:'event',sec:'毎月の支出',dog:'ureshi',title:'1年ごと・ときどきの支出',desc:'帰省や旅行など、毎月ではない支出を教えてください。ボタンを押すと追加されます。',r:()=>
+   (MODE==='sum'?'':`<div class="chips">${['帰省','レジャー','クリスマス','お誕生日','国内旅行','海外旅行','記念日','成人祝い','子どもの結婚祝い金','各種お祝い金','年賀・贈答品','リフォーム'].map(x=>`<button type="button" data-addwith="ev" data-f="what" data-v="${x}">＋ ${x}</button>`).join('')}</div>`)+
+   rep('ev',15,i=>get('ev.'+i+'.what')||'イベント',(i,p)=>
+     txt(p+'.what','内容')+txt(p+'.who','だれの',{ph:'例：家族、長女'})+
+     chips(p+'.type','いつ',['1回だけ','くり返し（毎年など）'])+
+     (get(p+'.type')==='1回だけ'?num(p+'.year','予定の年','年',{pre:'西暦'}):'')+
+     (get(p+'.type')==='くり返し（毎年など）'?two(num(p+'.a1','対象の人の年齢','歳から'),num(p+'.a2','','歳まで'))+(MODE==='sum'?'':'<div class="hint" style="margin:-8px 0 12px">家族のイベントは、わたしの年齢で</div>'):'')+
+     num(p+'.bud','予算（1回あたり）','万円',{c:[1,3,5,10,20,30]}),{addLabel:'自由に追加する'})
+ },
+ {id:'think',sec:'毎月の支出',dog:'think',title:'こんなことも考えています',r:()=>
+   q('',()=>area('think','気になっていること・やりたいこと',{ph:'例：50代で地方に移住したい／親の介護が心配',c:['移住したい','親の介護が心配','起業したい','車を手放したい','2拠点生活']}))
+ },
+ /* 住まい */
+ {id:'house',sec:'住まい',dog:'think',title:'いまの住まい',r:()=>{
+   const t=get('house.type');
+   return chips('house.type','いまのお住まい',['賃貸','社宅','実家などで同居','持ち家'])+(t?q('',()=>
+     two(num('house.from','住み始めた年齢','歳'),num('house.to','住み終わる年齢','歳'))+
+     chipRow('house.life',['ずっと住む（終身）'],{multi:true})+(MODE==='sum'?(line('終身',get('house.life')),''):'<div style="height:10px"></div>')+
+     (ownHouse()?num('house.mng','管理費・修繕積立金・駐車代など（月）','万円')+num('house.tax','固定資産税（年）','万円')
+       :num('house.rent','家賃（共益費・駐車代込み・月）','万円',{c:[0,5,8,10,12,15]})+(n('house.rent')?calc('1年で',n('house.rent')*12,'万円'):'')+
+        two(num('house.upd','更新','年ごと',{c:[2]}),num('house.updf','更新料','か月分',{c:[0,1]})))+
+     chips('house.buy',ownHouse()?'買い替えの希望':'家を買う希望',['あり','なし','まだわからない'])):'');
+ }},
+ {id:'house2',sec:'住まい',dog:'think',title:'これからの住まい',when:()=>wantBuy(),desc:'家の購入について、いまのお考えを教えてください。',r:()=>
+   chips('nh.type','どんな家？',['マンション','一戸建て','まだわからない'])+q('',()=>
+     two(num('nh.t1','買う時期','年後から'),num('nh.t2','','年後まで'))+
+     num('nh.price','買いたい金額','万円',{c:[3000,4000,5000,6000]})+
+     two(num('nh.cost','諸経費','万円'),num('nh.furn','家具・家電など','万円'))+
+     (MODE==='sum'?'':'<div class="hint" style="margin:0 0 6px">ここから下は1年あたりの金額</div>')+
+     two(num('nh.mng','管理費・修繕費（年）','万円'),num('nh.tax','固定資産税（年）','万円'))+
+     two(num('nh.park','駐車場代（年）','万円'),num('nh.oth','その他（年）','万円')))
+ },
+ {id:'loan',sec:'住まい',dog:'think',title:'住宅ローン',when:()=>ownHouse()||wantBuy(),desc:'いまのローン、またはこれから借りる予定のローンについて教えてください。',r:()=>{
+   const own=n('hl.save')+n('hl.gift')+n('hl.oth');
+   const price=get('hl.price')!==''?n('hl.price'):n('nh.price');
+   return q('頭金（自己資金）',()=>num('hl.save','自分の貯金から','万円')+num('hl.gift','親などからの援助','万円')+num('hl.oth','その他','万円')+calc('自己資金の合計',own,'万円'),{no:1})+
+     q('借りる金額',()=>num('hl.price','物件の金額','万円',{hint:get('nh.price')?'空けておくと「買いたい金額」で計算します':''})+
+       (price?calc('住宅ローン（物件の金額−自己資金）',Math.max(price-own,0),'万円'):'')+
+       (ownHouse()?num('hl.bal','いまのローン残高','万円',{later:true}):''),{no:2})+
+     q('返し方',()=>two(num('hl.mon','毎月の返済','万円'),num('hl.bon','ボーナス払い','万円'))+
+       two(num('hl.yrs','返済期間','年',{c:[35]}),month('hl.start','返し始め'))+
+       chips('hl.kind','金利のタイプ',['変動金利','フラット35（全期間固定）','期間固定'])+
+       two(num('hl.r1','金利','%'),num('hl.r1y','','年目まで'))+
+       two(num('hl.r2','その後の金利','%'),num('hl.r2y','','年目まで'))+
+       two(num('hl.pre','繰り上げ返済','年ごと'),num('hl.prea','','万円'))+
+       num('hl.end','いつまでに返し終えたい？','歳まで'),{no:3});
+ }},
+ /* 借入 */
+ {id:'debt',sec:'借入',dog:'base',title:'住宅ローン以外の借入',desc:'奨学金・車のローン・ショッピングローンなど、いま返しているものがあれば教えてください。',r:()=>
+   (MODE==='sum'?'':`<div class="chips">${['奨学金','自動車ローン','ショッピングローン','カードローン'].map(x=>`<button type="button" data-addwith="dt" data-f="what" data-v="${x}">＋ ${x}</button>`).join('')}</div>`)+
+   rep('dt',5,i=>get('dt.'+i+'.what')||'ローン',(i,p)=>txt(p+'.what','ローンの内容')+num(p+'.pay','毎月の返済','円')+two(num(p+'.yrs','あと何年','年'),num(p+'.bal','残高','万円')),{addLabel:'自由に追加する'})
+ },
+ /* 貯蓄 */
+ {id:'sav',sec:'貯蓄',dog:'ganbaru',title:'いまある貯蓄',desc:'いまの金額を「万円」で。ざっくりで大丈夫です。',r:()=>{
+   const ps=people(); const tot={h:0,w:0};
+   const body=SAV.map(([k,l,c],i)=>{ps.forEach(([w])=>tot[w]+=n('sv.'+k+'.'+w));
+     return q(l,()=>ps.length>1?pair('sv.'+k,'','万円'):num('sv.'+k+'.h','','万円',{c,later:true}),{no:i+1});}).join('');
+   return body+(tot.h+tot.w?q('合計',()=>(ps.length>1?calc(P1,tot.h,'万円')+calc(P2,tot.w,'万円'):'')+calc(ps.length>1?'お2人の合計':'合計',tot.h+(single()?0:tot.w),'万円')):'');
+ }},
+ {id:'fsav',sec:'貯蓄',dog:'ganbaru',title:'これからの積立',desc:'計画的に積み立てているものを選んでから、金額を入れてください。',r:()=>{
+   const sel=Array.isArray(get('fs.sel'))?get('fs.sel'):[];
+   let m=0,b=0,y=0;
+   const head=chips('fs.sel','積み立てているもの（いくつでも）',FSAV,{multi:true});
+   const body=FSAV.map((l,i)=>{if(!sel.includes(l))return '';const p='fs.'+i;m+=n(p+'.m');b+=n(p+'.b');y+=n(p+'.y');
+     return q(l,()=>num(p+'.m','毎月','円',{c:[5000,10000,30000,50000]})+two(num(p+'.b','ボーナスごと','円'),num(p+'.y','1年ごと','円'))+two(num(p+'.age','いつまで','歳まで'),num(p+'.yrs','または','年間')));}).join('');
+   return head+body+(sel.length?q('合計',()=>calc('毎月',m,'円')+calc('ボーナスごと',b,'円')+calc('1年ごと',y,'円')+calc('1年でだいたい（ボーナス年2回として）',m*12+b*2+y,'円')):'');
+ }},
+ /* 年金 */
+ {id:'pen',sec:'年金',dog:'think',title:'年金のこと',desc:'ねんきん定期便があると便利です。a か b のどちらか一方で大丈夫です。',r:()=>{
+   const md=get('pen.mode');
+   let h=chips('pen.mode','入れ方を選んでください',['a. これまでの職歴で','b. 年金額で（ねんきん定期便）','わからない・あとで']);
+   if(md==='a. これまでの職歴で'){
+     h+=safe('年金を納め始めた年から60歳までを、お仕事ごとに入れてください。');
+     people().forEach(([w,l])=>{ h+=subh(l);
+       h+=rep('pen.a.'+w,6,i=>'職歴',(i,p)=>two(month(p+'.from','いつから'),month(p+'.to','いつまで'))+chips(p+'.kind','年金の種類',['国民年金','厚生年金','共済'])+num(p+'.inc','その間の年収','万円'),{addLabel:l+'の職歴を追加する'});});
+   }else if(md==='b. 年金額で（ねんきん定期便）'){
+     h+=safe('定期便の年金額は50歳以上の方が対象です。加給年金や中高齢加算などを除いた金額を入れてください。');
+     h+=people().map(([w,l],i)=>q(l,()=>num('pen.b.'+w+'.kok','国民年金','円／年')+num('pen.b.'+w+'.kos','厚生年金','円／年')+num('pen.b.'+w+'.kyo','退職共済年金','円／年'),{no:i+1})).join('');
+   }
+   return h;
+ }},
+ /* 保険 */
+ {id:'insh',sec:'保険',dog:'base',title:'保険（わたし）',desc:'生命保険・医療保険・損害保険（賠償・自転車など）を教えてください。',r:insPage('h')},
+ {id:'insw',sec:'保険',dog:'base',title:'保険（パートナー）',when:()=>!single(),desc:'生命保険・医療保険・損害保険（賠償・自転車など）を教えてください。',r:insPage('w')},
+ {id:'insc',sec:'保険',dog:'base',title:'保険（お子さま・その他）',desc:'お子さまの保険や、火災保険（家財・地震など）はこちらへ。車の保険は次の「車」で聞きます。',r:insPage('c')},
+ /* 自動車 */
+ {id:'car',sec:'車',dog:'ureshi',title:'いまの車',r:()=>
+   chips('car.n','お持ちの車',['持っていない','1台','2台'])+
+   [1,2].filter(i=>i<=cars()).map(i=>{const p='car.'+i;return q(i+'台目',()=>
+     txt(p+'.model','車種',{ph:'例：プリウス（1.8L）'})+
+     num(p+'.park','駐車場代（月）','円')+
+     num(p+'.insp','車検代','円')+
+     num(p+'.next','次の車検','年',{pre:'西暦'})+
+     num(p+'.tax','自動車税（年）','円',{c:[10800,30500,36000,43500,50000],hint:'軽 10,800／〜1.0L 25,000〜／〜1.5L 30,500〜／〜2.0L 36,000〜／〜2.5L 43,500〜（登録した時期で少しちがいます）'}),{no:i})+
+     q(i+'台目の自動車保険',()=>
+       txt(p+'.ico','保険会社')+txt(p+'.iholder','契約者')+
+       two(num(p+'.drive','運転する期間','歳まで'),num(p+'.grade','等級','等級'))+
+       chips(p+'.lic','免許証の色',['ゴールド','ブルー','グリーン'])+
+       txt(p+'.imat','満期日',{ph:'例：3月31日'})+area(p+'.icov','補償の内容',{ph:'例：対人・対物 無制限、車両保険あり'})+num(p+'.iprem','保険料（年）','円'));}).join('')
+ },
+ {id:'car2',sec:'車',dog:'ureshi',title:'これからの車',desc:'車の購入や買い替えの予定を教えてください。',r:()=>
+   chips('cf.plan','購入・買い替えの予定',['ある','ない','まだわからない'])+(get('cf.plan')==='ある'?
+   [1,2].filter(i=>i<=Math.max(cars(),1)||get('cf.second')==='あり').map(i=>{const p='cf.'+i;return q(i+'台目',()=>
+     num(p+'.price','買いたい金額','万円',{c:[150,200,300,400]})+num(p+'.next','次に買うのは','年後')+num(p+'.cyc','買い替えのペース','年ごと',{c:[5,7,10]})+num(p+'.last','最後に買い替える年齢','歳の時'),{no:i});}).join('')+
+   (cars()<2?chips('cf.second','2台目を買う予定',['あり','なし']):''):'')
+ },
+ {id:'end',sec:'送る',dog:'ureshi',title:'おつかれさまでした！',desc:'入れた内容を確かめて、送ってください。',r:()=>''}
+];
+const SECS=[...new Set(PAGES.map(p=>p.sec))];
+
+/* ---------- 送る文 ---------- */
+const vis=()=>PAGES.filter(p=>!p.when||p.when());
+const titleOf=p=>typeof p.title==='function'?p.title():p.title;
+function collect(p){ MODE='sum';OUT=[];try{p.r();}catch(e){console.error(e);}MODE='form'; return OUT.slice(); }
+const hasData=p=>p.id!=='start'&&p.id!=='end'&&collect(p).some(o=>o.l);
+function summaryData(){
+  const res=[];
+  vis().forEach(p=>{ if(p.id==='start'||p.id==='end') return; const it=collect(p); if(it.some(o=>o.l)) res.push({t:titleOf(p),items:it}); });
+  return res;
+}
+function pageText(pg){
+  let t='\n■'+pg.t+'\n', pend=null;
+  pg.items.forEach(o=>{ if(o.h!==undefined){pend=o.h;} else { if(pend){t+='［'+pend+'］\n';pend=null;} t+=o.l+'：'+o.v+'\n'; } });
+  return t;
+}
+/* LINEの1通に入るよう、長いときは分ける */
+function textParts(){
+  const d=new Date(), head='【ライフプラン問診票】'+d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（'+(single()?'1人分':'ご夫婦2人分')+'）\n';
+  const parts=[]; let cur=head;
+  summaryData().forEach(pg=>{ const t=pageText(pg); if(cur.length+t.length>4500&&cur!==head){parts.push(cur);cur='';} cur+=t; });
+  parts.push(cur);
+  if(parts.length>1) return parts.map((p,i)=>'（'+(i+1)+'/'+parts.length+'）\n'+p.trim());
+  return [parts[0].trim()];
+}
+function summaryHtml(){
+  const d=summaryData();
+  if(!d.length) return '<div class="ok">まだ何も入っていません。右上の「目次」から入れたい所へ移れます。</div>';
+  return '<div class="sum">'+d.map(pg=>{
+    let h='<h3>'+esc(pg.t)+'</h3>', pend=null;
+    pg.items.forEach(o=>{ if(o.h!==undefined){pend=o.h;} else { if(pend){h+='<h4>'+esc(pend)+'</h4>';pend=null;} h+='<div class="line"><span>'+esc(o.l)+'</span><b>'+esc(o.v)+'</b></div>'; } });
+    return h;
+  }).join('')+'</div>';
+}
+
+/* ---------- 画面 ---------- */
+let curId=localStorage.getItem(KEY+'_pos')||'start';
+function render(keep){
+  const list=vis();
+  let idx=list.findIndex(p=>p.id===curId); if(idx<0){idx=0;curId=list[0].id;}
+  const p=list[idx], y=window.scrollY;
+  MODE='form';CID=0;
+  let body;
+  if(p.id==='end'){
+    const parts=textParts();
+    const sent=get('_sent');
+    const lineBlock=`<div class="noprint">`+
+      (parts.length>1?`<div class="ok">内容が長いので、<b>${parts.length}回</b>に分けて送ります。上から順に「LINEで送る」を押して、トークに貼り付けて送ってください。</div>`:
+        `<div class="ok">「LINEで送る」を押すと、内容がコピーされてLINEが開きます。トークの入力欄に<b>貼り付けて送信</b>してください。</div>`)+
+      parts.map((t,i)=>`${parts.length>1?`<div class="part">${i+1}通目</div>`:''}<button type="button" class="btn line" data-send="${i}">${LINE_ICON}LINEで送る${parts.length>1?'（'+(i+1)+'/'+parts.length+'）':''}</button><button type="button" class="btn wide" data-copy="${i}">コピーだけする</button>`).join('')+
+      `</div>`;
+    const sheetBlock=`<div class="noprint">`+
+      (sent?`<div class="ok">✅ <b>${esc(sent)}に送信しました。</b>ありがとうございました！杉浦からご連絡します。<br>内容を直したときは、もう一度送れます。</div>`:
+        `<div class="ok">内容を確かめて、下の「この内容で送る」を押してください。杉浦に届きます。</div>`)+
+      `<button type="button" class="btn main wide" id="sendSheet" style="font-size:20px;padding:15px">${sent?'もう一度送る':'この内容で送る'}</button>
+       <div id="sendMsg"></div>
+       <details style="margin:8px 0"><summary style="font-size:15px;color:var(--ink2);cursor:pointer">うまく送れないときは（LINEで送る）</summary>${lineBlock}</details></div>`;
+    body=(SHEET_URL?sheetBlock:lineBlock)+
+      `<div class="noprint"><button type="button" class="btn wide" id="prBtn">印刷・PDFにする</button></div>
+       <div class="sub" style="margin-top:22px">送る内容</div>`+summaryHtml()+
+      `<div class="noprint"><div class="safe"><span>🔒</span><div>送ったあとは、下の「入力した内容をけす」で、この端末から消せます。</div></div>
+       <button type="button" class="clr" id="clrBtn">入力した内容をけす</button></div>`;
+  }else body=p.r();
+  const nxt=list[idx+1];
+  document.getElementById('page').innerHTML=`<div class="head">${dog(p.dog)}<div><h2>${esc(titleOf(p))}</h2>${p.desc?`<p>${p.desc}</p>`:''}</div></div>`+body;
+  const si=SECS.indexOf(p.sec);
+  document.getElementById('prog').innerHTML=SECS.map((_,i)=>`<span class="${i<si?'done':i===si?'on':''}"></span>`).join('');
+  document.getElementById('sl').textContent=(idx+1)+' / '+list.length+'　'+p.sec;
+  document.getElementById('prev').style.display=idx===0?'none':'';
+  const nb=document.getElementById('next');
+  nb.style.display=idx===list.length-1?'none':'';
+  nb.textContent=idx===0?'はじめる':(nxt&&nxt.id==='end'?'送る内容を確かめる':'次へ');
+  localStorage.setItem(KEY+'_pos',curId);
+  window.scrollTo(0,keep?y:0);
+}
+function updateCalcs(){
+  const p=vis().find(x=>x.id===curId); if(!p||p.id==='end'||p.id==='start') return;
+  MODE='form';CID=0;
+  const tmp=document.createElement('div'); tmp.innerHTML=p.r();
+  const nw=tmp.querySelectorAll('[data-cid]'), old=document.querySelectorAll('#page [data-cid]');
+  if(nw.length!==old.length){
+    const a=document.activeElement, k=a&&a.dataset?a.dataset.k:null, pos=a&&a.selectionStart;
+    render(true);
+    if(k){const e=document.querySelector('[data-k="'+k+'"]'); if(e){e.focus(); try{e.setSelectionRange(pos,pos);}catch(_){}}}
+    return;
+  }
+  old.forEach((e,i)=>{ if(e.innerHTML!==nw[i].innerHTML) e.innerHTML=nw[i].innerHTML; });
+  /* 数字を打ったら、同じ数字のボタンだけ色をつける */
+  if(document.activeElement&&document.activeElement.dataset.k){
+    const k=document.activeElement.dataset.k;
+    document.querySelectorAll('[data-chip="'+k+'"]').forEach(b=>b.classList.toggle('sel',b.dataset.v===String(get(k))));
+  }
+}
+function go(d){
+  const list=vis(); let idx=list.findIndex(p=>p.id===curId);
+  if(list[idx].id==='start'&&d>0&&!get('fam.mar')){ const el=document.querySelector('.pick'); if(el){el.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240});} toast('「1人で」か「2人で」を選んでください'); return; }
+  idx=Math.max(0,Math.min(list.length-1,idx+d)); curId=list[idx].id; render();
+}
+function copy(t){
+  try{ if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).catch(()=>fallback(t)); return; } }catch(e){}
+  fallback(t);
+}
+function fallback(t){ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,t.length); try{document.execCommand('copy');}catch(e){} ta.remove(); }
+
+/* Googleシートへ送る */
+function payload(){
+  const items=[];
+  summaryData().forEach(pg=>{ items.push({p:pg.t}); pg.items.forEach(o=>items.push(o.h!==undefined?{h:o.h}:{l:o.l,v:o.v})); });
+  return {form:'cf_hearing_v1',sentAt:new Date().toISOString(),
+    person:{name:get('fam.h.name'),kana:get('fam.h.kana'),people:single()?'1人':'2人',tel:get('ct.tel.h'),mail:get('ct.mail.h'),addr:[get('ct.zip'),get('ct.addr')].filter(Boolean).join(' ')},
+    text:textParts().join('\n\n'),items};
+}
+async function sendSheet(btn){
+  const msg=document.getElementById('sendMsg');
+  if(!get('fam.h.name')&&!confirm('お名前が入っていません。このまま送りますか？')) return;
+  btn.disabled=true; btn.textContent='送っています…'; msg.innerHTML='';
+  try{
+    const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify(payload())}); /* text/plainで送る（事前確認なし） */
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.error||'ng');
+    const t=new Date(); set('_sent',(t.getMonth()+1)+'月'+t.getDate()+'日 '+t.getHours()+':'+String(t.getMinutes()).padStart(2,'0'));
+    try{localStorage.setItem(KEY,JSON.stringify(S));}catch(_){}
+    render(); toast('送信しました！');
+  }catch(err){
+    btn.disabled=false; btn.textContent='もう一度ためす';
+    msg.innerHTML='<div class="ok" style="border-color:var(--warn)">送れませんでした。電波のよい所でもう一度ためすか、下の「うまく送れないときは」からLINEで送ってください。</div>';
+    const d=document.querySelector('details'); if(d) d.open=true;
+  }
+}
+document.getElementById('next').onclick=()=>go(1);
+document.getElementById('prev').onclick=()=>go(-1);
+document.addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
+  let v=e.target.value;
+  if(e.target.inputMode==='decimal'){ const s=toHalf(v).replace(/[^0-9.]/g,''); if(s!==v){e.target.value=s;v=s;} e.target.classList.remove('later'); e.target.placeholder=''; }
+  set(k,v); save(); updateCalcs();
+});
+document.addEventListener('click',e=>{
+  const pk=e.target.closest('[data-pick]');
+  if(pk){ set(pk.dataset.pick,pk.dataset.v); save(); render(true); return; }
+  const c=e.target.closest('[data-chip]');
+  if(c){ const k=c.dataset.chip,v=c.dataset.v;
+    if(c.dataset.multi){ let a=Array.isArray(get(k))?get(k).slice():[]; a=a.includes(v)?a.filter(x=>x!==v):[...a,v]; set(k,a); }
+    else set(k,String(get(k))===v?'':v);
+    save(); render(true); return; }
+  const ap=e.target.closest('[data-append]');
+  if(ap){ const k=ap.dataset.append,t=ap.dataset.v,cur=String(get(k)).trim();
+    if(!cur) set(k,t); else if(!cur.split('、').includes(t)) set(k,cur+'、'+t);
+    save(); render(true); return; }
+  const a=e.target.closest('[data-add]');
+  if(a){ const p=a.dataset.add; set(p+'.n',String(cnt(p)+1)); save(); render(true); return; }
+  const aw=e.target.closest('[data-addwith]');
+  if(aw){ const p=aw.dataset.addwith,i=cnt(p); set(p+'.n',String(i+1)); set(p+'.'+i+'.'+aw.dataset.f,aw.dataset.v); save(); render(true); toast('「'+aw.dataset.v+'」を追加しました'); return; }
+  const d=e.target.closest('[data-del]');
+  if(d){ if(confirm('これをけしますか？')){ delItem(d.dataset.del,parseInt(d.dataset.i,10)); save(); render(true);} return; }
+  const sd=e.target.closest('[data-send]');
+  if(sd){ copy(textParts()[+sd.dataset.send]); toast('コピーしました。LINEを開きます'); setTimeout(()=>{location.href=LINE_URL;},450); return; }
+  const cp=e.target.closest('[data-copy]');
+  if(cp){ copy(textParts()[+cp.dataset.copy]); toast('コピーしました'); return; }
+  if(e.target.id==='sendSheet'){ sendSheet(e.target); return; }
+  if(e.target.id==='prBtn') window.print();
+  if(e.target.id==='clrBtn'){ if(confirm('入力した内容をすべてけします。元にもどせません。よろしいですか？')){ S={}; localStorage.removeItem(KEY); localStorage.removeItem(KEY+'_pos'); curId='start'; render(); toast('けしました'); } }
+});
+/* 目次 */
+const toc=document.getElementById('toc');
+document.getElementById('tocBtn').onclick=()=>{
+  let h='<h3>目次</h3>', last='';
+  vis().forEach(p=>{ h+=`<a href="#" data-go="${p.id}" class="${p.id===curId?'cur':''} ${hasData(p)?'done':''}">${p.sec!==last?`<small>${esc(p.sec)}</small>`:''}${esc(titleOf(p))}</a>`; last=p.sec; });
+  document.getElementById('tocPn').innerHTML=h; toc.classList.add('on');
+};
+toc.onclick=e=>{ const a=e.target.closest('[data-go]'); if(a){e.preventDefault(); curId=a.dataset.go; toc.classList.remove('on'); render(); return;} if(e.target===toc) toc.classList.remove('on'); };
+let tt; function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1700);}
+
+render();
+})();
+</script>
+</body>
+</html>
