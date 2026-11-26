@@ -90,7 +90,7 @@ textarea{font:inherit;font-size:17px;width:100%;min-height:96px;border:2px solid
 .toc a.cur{background:var(--soft);font-weight:900}
 .toc a small{color:var(--teal);display:block;font-size:12px;font-weight:900;margin-top:6px}
 .toc a.done::after{content:" ✓";color:var(--goldfill);font-weight:900}
-.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:8px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);text-align:center;background:var(--deep);color:#fff;padding:8px 18px;border-radius:18px;font-size:15px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
 .toast.on{opacity:1}
 .clr{background:none;border:none;font:inherit;font-size:14px;color:var(--warn);text-decoration:underline;cursor:pointer;padding:8px 0;display:block;margin:18px auto 0}
 .part{font-size:14px;font-weight:900;color:var(--gold);margin:10px 0 0}
@@ -280,15 +280,16 @@ function insPage(who){
 const PAGES=[
  {id:'start',sec:'はじめに',dog:'base',title:'はじめに',desc:'キャッシュフロー表（これからのお金の見通し）をつくるための質問です。わかる所だけで大丈夫です。',r:()=>{
    if(MODE==='sum') return '';
-   return q('どなたの分を入れますか',()=>`<div class="pick">
-       <button type="button" class="${get('fam.mar')==='1'?'sel':''}" data-pick="fam.mar" data-v="1">1人で<small>わたしの分だけ</small></button>
-       <button type="button" class="${get('fam.mar')==='2'?'sel':''}" data-pick="fam.mar" data-v="2">2人で<small>わたし＋パートナー</small></button></div><div style="height:14px"></div>`,{no:1})+
-   `<div class="safe"><span>🔒</span><div><b>キャッシュフロー表をつくるため、お名前・ご住所・ご連絡先もおうかがいします。</b><br>入れた内容は、送るまでこの端末の中だけに保存されます。最後に「送る」を押したときだけ、杉浦に届きます。ライフプランの作成とご相談のためだけに使い、ほかの目的には使いません。</div></div>
+   return `<div class="safe"><span>🔒</span><div><b>キャッシュフロー表をつくるため、お名前・ご住所・ご連絡先もおうかがいします。</b><br>入れた内容は、送るまでこの端末の中だけに保存されます。最後に「送る」を押したときだけ、杉浦に届きます。ライフプランの作成とご相談のためだけに使い、ほかの目的には使いません。</div></div>
     <div class="ok">📋 あると便利なもの：源泉徴収票、ねんきん定期便、保険証券、ローンの返済予定表、通帳<br>⏱ 少し長いので、途中でやめても大丈夫。次に開くと続きから入れられます。</div>`;
  }},
  /* ご家族情報 */
  {id:'fam1',sec:'ご家族',dog:'ureshi',title:'ご家族のこと',desc:'いま一緒に住んでいる方、これから一緒に住む方、生計を一緒にしている方を教えてください。',r:()=>
-   people().map(([w,l],i)=>personBlock('fam.'+w,l)).join('')
+   (MODE==='sum'?(line('パートナー（配偶者）',{'1':'いない','2':'いる'}[get('fam.mar')]||''),''):
+    q('パートナー（配偶者）はいますか？',()=>`<div class="pick">
+       <button type="button" class="${get('fam.mar')==='2'?'sel':''}" data-pick="fam.mar" data-v="2">いる<small>結婚予定・事実婚も</small></button>
+       <button type="button" class="${get('fam.mar')==='1'?'sel':''}" data-pick="fam.mar" data-v="1">いない<small>わたしの分だけ</small></button></div><div style="height:14px"></div>`))+
+   (get('fam.mar')?people().map(([w,l],i)=>personBlock('fam.'+w,l)).join(''):'')
  },
  {id:'fam2',sec:'ご家族',dog:'ureshi',title:'お子さま',desc:'これから生まれる予定のお子さまも入れてください。',r:()=>
    (MODE==='sum'?(line('お子さまの人数',get('fam.kids')?get('fam.kids')+'人':''),''):chips('fam.kids','お子さまの人数',['0','1','2','3'],{hint:'0＝いない・予定なし'}))+
@@ -508,7 +509,7 @@ function pageText(pg){
 }
 /* LINEの1通に入るよう、長いときは分ける */
 function textParts(){
-  const d=new Date(), head='【ライフプラン問診票】'+d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（'+(single()?'1人分':'ご夫婦2人分')+'）\n';
+  const d=new Date(), head='【ライフプラン問診票】'+d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（パートナー'+(single()?'なし':'あり')+'）\n';
   const parts=[]; let cur=head;
   summaryData().forEach(pg=>{ const t=pageText(pg); if(cur.length+t.length>4500&&cur!==head){parts.push(cur);cur='';} cur+=t; });
   parts.push(cur);
@@ -585,7 +586,7 @@ function updateCalcs(){
 }
 function go(d){
   const list=vis(); let idx=list.findIndex(p=>p.id===curId);
-  if(list[idx].id==='start'&&d>0&&!get('fam.mar')){ const el=document.querySelector('.pick'); if(el){el.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240});} toast('「1人で」か「2人で」を選んでください'); return; }
+  if(list[idx].id==='fam1'&&d>0&&!get('fam.mar')){ const el=document.querySelector('.pick'); if(el){el.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240});} toast('パートナーが「いる」か「いない」かを選んでください'); return; }
   idx=Math.max(0,Math.min(list.length-1,idx+d)); curId=list[idx].id; render();
 }
 function copy(t){
@@ -599,7 +600,7 @@ function payload(){
   const items=[];
   summaryData().forEach(pg=>{ items.push({p:pg.t}); pg.items.forEach(o=>items.push(o.h!==undefined?{h:o.h}:{l:o.l,v:o.v})); });
   return {form:'cf_hearing_v1',sentAt:new Date().toISOString(),
-    person:{name:get('fam.h.name'),kana:get('fam.h.kana'),people:single()?'1人':'2人',tel:get('ct.tel.h'),mail:get('ct.mail.h'),addr:[get('ct.zip'),get('ct.addr')].filter(Boolean).join(' ')},
+    person:{name:get('fam.h.name'),kana:get('fam.h.kana'),people:single()?'本人のみ':'本人＋パートナー',tel:get('ct.tel.h'),mail:get('ct.mail.h'),addr:[get('ct.zip'),get('ct.addr')].filter(Boolean).join(' ')},
     text:textParts().join('\n\n'),items};
 }
 async function sendSheet(btn){
