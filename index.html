@@ -167,7 +167,7 @@ function txt(k,label,o={}){
 /* 数字の欄。o.c にボタン用の数字、o.later で「あとで」 */
 function num(k,label,u,o={}){
   const v=get(k);
-  if(MODE==='sum'){line(label,v===''?'':v==='あとで'?'あとで':(o.pre||'')+v+(u||''));return '';}
+  if(MODE==='sum'){line(o.sl||label,v===''?'':v==='あとで'?'あとで':(o.pre||'')+v+(u||''));return '';}
   return fld(label,`<div class="row">${o.pre?`<span class="pre">${o.pre}</span>`:''}<input class="r${v==='あとで'?' later':''}" type="text" inputmode="decimal" data-k="${k}" value="${v==='あとで'?'':esc(v)}" placeholder="${v==='あとで'?'あとで':esc(o.ph||'')}" autocomplete="off">${u?`<span class="u">${u}</span>`:''}</div>${o.c||o.later?chipRow(k,o.c||[],{later:o.later}):''}`,o);
 }
 function area(k,label,o={}){
@@ -341,7 +341,7 @@ const PAGES=[
        (get(p+'.job')==='その他'?txt(p+'.jobx','その他の内容'):'')+txt(p+'.ind','業種',{ph:'例：製造業、医療、IT'}),{no:1})+
      q('月収（万円）',()=>two(num(p+'.mg','税込','万円'),num(p+'.mn','手取り','万円',{later:true})),{no:2})+
      q('ボーナス',()=>num(p+'.bn','年に何回','回',{c:[0,1,2]})+two(num(p+'.bg','1回の税込','万円'),num(p+'.bnet','1回の手取り','万円')),{no:3})+
-     q('年収（税込）',()=>num(p+'.yg','','万円',{hint:'源泉徴収票の「支払金額」です',later:true})+(est?calc('月収とボーナスからの目安',est,'万円'):''),{no:4});
+     q('年収（税込）',()=>num(p+'.yg','','万円',{sl:'金額',hint:'源泉徴収票の「支払金額」です',later:true})+(est?calc('月収とボーナスからの目安',est,'万円'):''),{no:4});
  }})),
  {id:'inco',sec:'収入',dog:'ganbaru',title:'ほかの働き手',desc:'ご両親やお子さまなど、ほかに家計にお金を入れている方はいますか？',r:()=>{
    const p='inc.o';
@@ -353,10 +353,10 @@ const PAGES=[
  {id:'leave',sec:'収入',dog:'ganbaru',title:'育休・産休・休職',desc:'これからの予定がある方、いまお休み中の方は教えてください。',r:()=>
    chips('lv.has','',['予定はない','予定がある・いまお休み中'])+(get('lv.has')==='予定がある・いまお休み中'?
    rep('lv',2,i=>'お休みの予定',(i,p)=>chips(p+'.who','どなた',people().map(x=>x[1]))+
-     two(num(p+'.from','休む期間','歳から'),num(p+'.to','','歳まで'))+
+     two(num(p+'.from','休む期間','歳から'),num(p+'.to','','歳まで',{sl:'休む期間（まで）'}))+
      num(p+'.dec','その間、収入はどのくらい減る？','%減',{hint:'例：育休給付で手取りが2割ほど減る → 20'})+
      num(p+'.back','復帰する予定','歳')+
-     two(num(p+'.sfrom','時短勤務の期間','歳から'),num(p+'.sto','','歳まで'))+
+     two(num(p+'.sfrom','時短勤務の期間','歳から'),num(p+'.sto','','歳まで',{sl:'時短勤務の期間（まで）'}))+
      num(p+'.sdec','時短中、収入はどのくらい減る？','%減')+
      num(p+'.after','復帰後の年収の予定','万円'),{addLabel:'お休みの予定を追加する'}):'')
  },
@@ -388,7 +388,7 @@ const PAGES=[
      txt(p+'.what','内容')+txt(p+'.who','だれの',{ph:'例：家族、長女'})+
      chips(p+'.type','いつ',['1回だけ','くり返し（毎年など）'])+
      (get(p+'.type')==='1回だけ'?num(p+'.year','予定の年','年',{pre:'西暦'}):'')+
-     (get(p+'.type')==='くり返し（毎年など）'?two(num(p+'.a1','対象の人の年齢','歳から'),num(p+'.a2','','歳まで'))+(MODE==='sum'?'':'<div class="hint" style="margin:-8px 0 12px">家族のイベントは、わたしの年齢で</div>'):'')+
+     (get(p+'.type')==='くり返し（毎年など）'?two(num(p+'.a1','対象の人の年齢','歳から'),num(p+'.a2','','歳まで',{sl:'対象の人の年齢（まで）'}))+(MODE==='sum'?'':'<div class="hint" style="margin:-8px 0 12px">家族のイベントは、わたしの年齢で</div>'):'')+
      num(p+'.bud','予算（1回あたり）','万円',{c:[1,3,5,10,20,30]}),{addLabel:'自由に追加する'})
  },
  {id:'think',sec:'毎月の支出',dog:'think',title:'こんなことも考えています',r:()=>
@@ -407,7 +407,7 @@ const PAGES=[
  }},
  {id:'house2',sec:'住まい',dog:'think',title:'これからの住まい',when:()=>wantBuy(),desc:'家の購入について、いまのお考えを教えてください。',r:()=>
    chips('nh.type','どんな家？',['マンション','一戸建て','まだわからない'])+q('',()=>
-     two(num('nh.t1','買う時期','年後から'),num('nh.t2','','年後まで'))+
+     two(num('nh.t1','買う時期','年後から'),num('nh.t2','','年後まで',{sl:'買う時期（まで）'}))+
      num('nh.price','買いたい金額','万円',{c:[3000,4000,5000,6000]})+
      two(num('nh.cost','諸経費','万円'),num('nh.furn','家具・家電など','万円'))+
      (MODE==='sum'?'':'<div class="hint" style="margin:0 0 6px">ここから下は1年あたりの金額</div>')+
@@ -424,9 +424,9 @@ const PAGES=[
      q('返し方',()=>two(num('hl.mon','毎月の返済','万円'),num('hl.bon','ボーナス払い','万円'))+
        two(num('hl.yrs','返済期間','年',{c:[35]}),month('hl.start','返し始め'))+
        chips('hl.kind','金利のタイプ',['変動金利','フラット35（全期間固定）','期間固定'])+
-       two(num('hl.r1','金利','%'),num('hl.r1y','','年目まで'))+
-       two(num('hl.r2','その後の金利','%'),num('hl.r2y','','年目まで'))+
-       two(num('hl.pre','繰り上げ返済','年ごと'),num('hl.prea','','万円'))+
+       two(num('hl.r1','金利','%'),num('hl.r1y','','年目まで',{sl:'金利の期間'}))+
+       two(num('hl.r2','その後の金利','%'),num('hl.r2y','','年目まで',{sl:'その後の金利の期間'}))+
+       two(num('hl.pre','繰り上げ返済','年ごと'),num('hl.prea','','万円',{sl:'繰り上げ返済の金額'}))+
        num('hl.end','いつまでに返し終えたい？','歳まで'),{no:3});
  }},
  /* 借入 */
@@ -438,7 +438,7 @@ const PAGES=[
  {id:'sav',sec:'貯蓄',dog:'ganbaru',title:'いまある貯蓄',desc:'いまの金額を「万円」で。ざっくりで大丈夫です。',r:()=>{
    const ps=people(); const tot={h:0,w:0};
    const body=SAV.map(([k,l,c],i)=>{ps.forEach(([w])=>tot[w]+=n('sv.'+k+'.'+w));
-     return q(l,()=>ps.length>1?pair('sv.'+k,'','万円'):num('sv.'+k+'.h','','万円',{c,later:true}),{no:i+1});}).join('');
+     return q(l,()=>ps.length>1?pair('sv.'+k,'','万円'):num('sv.'+k+'.h','','万円',{c,later:true,sl:'金額'}),{no:i+1});}).join('');
    return body+(tot.h+tot.w?q('合計',()=>(ps.length>1?calc(P1,tot.h,'万円')+calc(P2,tot.w,'万円'):'')+calc(ps.length>1?'お2人の合計':'合計',tot.h+(single()?0:tot.w),'万円')):'');
  }},
  {id:'fsav',sec:'貯蓄',dog:'ganbaru',title:'これからの積立',desc:'計画的に積み立てているものを選んでから、金額を入れてください。',r:()=>{
@@ -456,7 +456,7 @@ const PAGES=[
    if(md==='a. これまでの職歴で'){
      h+=safe('年金を納め始めた年から60歳までを、お仕事ごとに入れてください。');
      people().forEach(([w,l])=>{ h+=subh(l);
-       h+=rep('pen.a.'+w,6,i=>'職歴',(i,p)=>two(month(p+'.from','いつから'),month(p+'.to','いつまで'))+chips(p+'.kind','年金の種類',['国民年金','厚生年金','共済'])+num(p+'.inc','その間の年収','万円'),{addLabel:l+'の職歴を追加する'});});
+       h+=rep('pen.a.'+w,6,i=>l+'の職歴 '+(i+1),(i,p)=>two(month(p+'.from','いつから'),month(p+'.to','いつまで'))+chips(p+'.kind','年金の種類',['国民年金','厚生年金','共済'])+num(p+'.inc','その間の年収','万円'),{addLabel:l+'の職歴を追加する'});});
    }else if(md==='b. 年金額で（ねんきん定期便）'){
      h+=safe('定期便の年金額は50歳以上の方が対象です。加給年金や中高齢加算などを除いた金額を入れてください。');
      h+=people().map(([w,l],i)=>q(l,()=>num('pen.b.'+w+'.kok','国民年金','円／年')+num('pen.b.'+w+'.kos','厚生年金','円／年')+num('pen.b.'+w+'.kyo','退職共済年金','円／年'),{no:i+1})).join('');
