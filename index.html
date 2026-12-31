@@ -432,6 +432,7 @@ function missing(){
   const ht=get('house.type'); if(!ht) add('house','いまのお住まい','house.type'); else{ if(!ownHouse()&&ht!=='実家などで同居'&&!has('house.rent')) add('house','家賃','house.rent'); if(ownHouse()&&!has('house.tax')) add('house','固定資産税','house.tax'); if(!has('house.buy')) add('house',ownHouse()?'買い替えの希望':'家を買う希望','house.buy'); }
   if(wantBuy()){ if(!has('nh.t1')) add('house2','買う時期','nh.t1'); if(!has('nh.price')) add('house2','買いたい金額','nh.price'); }
   if(ownHouse()&&!on('hl.none')){ const m=lack('hl.',[['bal','いまのローン残高'],['mon','毎月の返済'],['yrs','返済期間'],['start','返し始め'],['r1','金利']]); many('loan','',m,m.length===5?'（ローンがなければ「ローンはない」）':''); }
+  if((ownHouse()||wantBuy())&&!on('hl.none')){ if(!single()&&!has('hl.who')) add('loan','だれのローンか（1人・ペアローンなど）','hl.who'); if(!has('hl.ds')) add('loan','団信に入っているか','hl.ds'); }
   if(!cnt('dt')&&!on('dt.none')) add('debt','借入があるか（なければ「借入はない」）','dt.none');
   for(let i=0;i<cnt('dt');i++) many('debt',get('dt.'+i+'.what')||'ローン',lack('dt.'+i+'.',[['pay','毎月の返済'],['yrs','あと何年'],['bal','残高']]));
   ps.forEach(([w,l])=>{ if(!has('sv.dep.'+w)) add('sav',nm(l,'預貯金'),'sv.dep.'+w); });
@@ -473,6 +474,11 @@ function nextPill(){ const b=document.getElementById('njump'), L=leftKeys(), k=n
 /* 上の一覧が短くなっても、見ている場所が動かないようにする */
 function hereLive(){ const h=document.getElementById('here'); if(!h||!BACK) return; const a=h.offsetHeight; h.innerHTML=hereIn(curId); const d=h.offsetHeight-a; if(d&&h.getBoundingClientRect().bottom<innerHeight*.3) window.scrollBy(0,d); nextPill(); }
 
+/* だれのローンか（問診票とまどいぬCF表で同じ物を使う） */
+const loanWho=(x='')=>q('だれのローン？',()=>(single()?'':chips('hl.who','借り方',['わたし1人','パートナー1人','ペアローン','収入合算・連帯債務','わからない'],{hint:'ペアローンは、2人がそれぞれ1本ずつ借りる形です'})+
+     (get('hl.who')==='ペアローン'?num('hl.shr','わたしの借りる割合','%',{c:[50,60,70],hint:'だいたいで大丈夫です（半分ずつなら50）'}):'')+
+     (/^収入合算/.test(get('hl.who'))?chips('hl.main','団信に入っている人',['わたし','パートナー','わからない']):''))+
+     chips('hl.ds','団信（団体信用生命保険）',['入っている','入っていない',...(single()?[]:['どちらが亡くなっても全額なくなる（連生）']),'わからない'],{hint:'借りた人が亡くなったときに、ローンがなくなる保険です。これから借りる方は、予定で大丈夫です'})+x,{no:4});
 const PAGES=[
  {id:'start',sec:'はじめに',dog:'base',title:'はじめに',desc:'キャッシュフロー表（これからのお金の見通し）をつくるための質問です。<b>わからない所や、答えたくない所は、空けたままで大丈夫です。</b>',r:()=>{
    if(MODE==='sum') return '';
@@ -620,7 +626,7 @@ const PAGES=[
        two(num('hl.r1','金利','%'),num('hl.r1y','','年目まで',{sl:'金利の期間'}))+
        two(num('hl.r2','その後の金利','%'),num('hl.r2y','','年目まで',{sl:'その後の金利の期間'}))+
        two(num('hl.pre','繰り上げ返済','年ごと'),num('hl.prea','','万円',{sl:'繰り上げ返済の金額'}))+
-       num('hl.end','いつまでに返し終えたい？','歳まで'),{no:3});
+       num('hl.end','いつまでに返し終えたい？','歳まで'),{no:3})+loanWho();
  }},
  /* 借入 */
  {id:'debt',sec:'借入',dog:'base',title:'住宅ローン以外の借入',desc:'奨学金・車のローン・ショッピングローンなど、いま返しているものがあれば教えてください。',r:()=>
