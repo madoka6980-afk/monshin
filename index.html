@@ -77,6 +77,10 @@ textarea{font:inherit;font-size:17px;width:100%;min-height:96px;border:2px solid
 .btn.wide{width:100%;margin:6px 0}
 .saved{font-size:12px;color:var(--ink2);text-align:center;margin-top:3px;min-height:15px}
 .row.ym select{font-size:17px;padding:9px 6px}.row.ym select:first-child{flex:2.1}.row.ym select:last-child{flex:1}
+html{overflow-anchor:none}
+.here .chips button{background:var(--card);border-color:var(--goldfill)}
+#njump{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));z-index:6;font:inherit;font-size:15px;font-weight:900;white-space:nowrap;color:var(--deep);background:var(--goldbg);border:2px solid var(--goldfill);border-radius:999px;padding:8px 18px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+.flash{animation:fl 2.4s ease-out;border-radius:14px}@keyframes fl{0%,60%{background:var(--goldbg);box-shadow:0 0 0 7px var(--goldbg),0 0 0 9px var(--goldfill)}100%{background:transparent;box-shadow:none}}
 .miss{display:block;width:100%;text-align:left;font:inherit;font-size:15px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:9px 13px;margin:8px 0 0;cursor:pointer;color:var(--ink)}.miss b{display:block;color:var(--deep)}
 .sum{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 16px;margin:12px 0}
 .sum h3{font-size:17px;color:var(--teal);margin:6px 0 2px}
@@ -103,6 +107,7 @@ textarea{font:inherit;font-size:17px;width:100%;min-height:96px;border:2px solid
 <body>
 <div class="top"><div class="in"><div class="lab"><div class="steplabel" id="sl"></div><div class="prog" id="prog"></div></div><button class="tocb" id="tocBtn" type="button">目次</button></div></div>
 <main class="wrap" id="page"></main>
+<button type="button" id="njump" class="noprint" style="display:none"></button>
 <div class="navbar"><div class="in">
   <button class="btn" id="prev" type="button">もどる</button>
   <button class="btn main" id="next" type="button">次へ</button>
@@ -153,7 +158,7 @@ function ageOf(ym){
 
 /* ---------- 部品（入力画面と、送る文の両方をつくる） ---------- */
 let MODE='form', OUT=[], CID=0;
-function line(label,val){ if(val!==''&&val!==undefined&&val!==null&&!(Array.isArray(val)&&!val.length)) OUT.push({l:label,v:Array.isArray(val)?val.join('、'):String(val)}); }
+function line(label,val,k){ if(val!==''&&val!==undefined&&val!==null&&!(Array.isArray(val)&&!val.length)) OUT.push({l:label,v:Array.isArray(val)?val.join('、'):String(val),k}); }
 function q(title,fn,o={}){
   if(MODE==='sum'){OUT.push({h:title});fn();return '';}
   return `<div class="q">${title?`<div class="t">${o.no?`<span class="no">${o.no}</span>`:''}<span>${esc(title)}</span>${o.del?`<button type="button" class="del" data-del="${o.del[0]}" data-i="${o.del[1]}">けす</button>`:''}</div>`:''}${fn()}</div>`;
@@ -170,7 +175,7 @@ function txt(k,label,o={}){
 /* 数字の欄。o.c にボタン用の数字、o.later で「あとで」 */
 function num(k,label,u,o={}){
   const v=get(k);
-  if(MODE==='sum'){line(o.sl||label,v===''?'':v==='あとで'?'あとで':(o.pre||'')+v+(u||''));return '';}
+  if(MODE==='sum'){line(o.sl||label,v===''?'':v==='あとで'?'あとで':(o.pre||'')+v+(u||''),k);return '';}
   return fld(label,`<div class="row">${o.pre?`<span class="pre">${o.pre}</span>`:''}<input class="r${v==='あとで'?' later':''}" type="text" inputmode="decimal" data-k="${k}" value="${v==='あとで'?'':esc(v)}" placeholder="${v==='あとで'?'あとで':esc(o.ph||'')}" autocomplete="off">${u?`<span class="u">${u}</span>`:''}</div>${o.c||o.later?chipRow(k,o.c||[],{later:o.later}):''}`,o);
 }
 function area(k,label,o={}){
@@ -409,40 +414,64 @@ function ygNote(p){
 /* ---------- 入れ忘れチェック ---------- */
 let BACK=false;
 function missing(){
-  const R=[], has=k=>get(k)!=='', add=(id,t)=>R.push({id,t}), ps=people(), nm=(l,a)=>ps.length>1?l+'の'+a:a, on=k=>(get(k)||[]).length>0;
-  if(!has('fam.mar')) add('fam1','パートナーがいるか、いないか');
-  ps.forEach(([w,l])=>{ if(!has('fam.'+w+'.name')) add('fam1',nm(l,'お名前')); if(!has('fam.'+w+'.birth')) add('fam1',nm(l,'生年月日')); });
-  if(!has('fam.kids')) add('fam2','お子さまの人数（いない方は「0」）');
-  for(let i=1;i<=kids();i++) if(!has('fam.c'+i+'.birth')) add('fam2',KN[i-1]+'の生年月日');
-  if(!has('ct.addr')) add('contact','ご住所'); else if(get('ct.addr')===get('ct.addr_a')&&!has('ct.addr2')) add('contact','番地・建物名'); if(!has('ct.tel.h')) add('contact','お電話番号');
-  for(let i=1;i<=kids();i++){ const a=ageOf(get('fam.c'+i+'.birth')); if((a===null||a<19)&&!has('edu.'+i+'.un')) add('edu'+i,'大学・専門学校の進路（「まだわからない」でもOK）'); }
-  ps.forEach(([w])=>{ const p='inc.'+w,id='inc'+w; if(!has(p+'.job')) add(id,'職業'); if(!has(p+'.yg')&&get(p+'.job')!=='専業主婦（夫）') add(id,'年収（または月収）'); if((n(p+'.bg')||n(p+'.bnet'))&&!has(p+'.bn')) add(id,'ボーナスが年に何回か'); });
-  if(get('lv.has')==='予定がある・いまお休み中'&&!cnt('lv')) add('leave','お休みの予定の中身');
-  ps.forEach(([w,l])=>{ if(get('inc.'+w+'.job')==='専業主婦（夫）') return; if(!has('fut.'+w+'.ret')) add('future',nm(l,'退職したい年齢')); if(!has('fut.'+w+'.rtm')) add('future',nm(l,'退職金の予想（なければ0）')); if(get('rh.'+w+'.want')==='働きたい'&&(!has('rh.'+w+'.inc')||!has('rh.'+w+'.end'))) add('rehire',nm(l,'退職後の年収・引退する年齢')); });
-  const ex=EXP.filter(([k])=>!has('exp.'+k)&&!(k==='poc2'&&single()&&!kids())).map(x=>x[1]); if(ex.length) add('exp',ex.join('・')+'（ないものは0）');
-  if(!cnt('ev')) add('event','帰省・旅行・お祝いなど（なければ、そのままでOK）');
-  for(let i=0;i<cnt('ev');i++){ const p='ev.'+i,t=get(p+'.type'),m=[]; if(!has(p+'.who')) m.push('だれの'); if(!t) m.push('いつ'); else if(t==='1回だけ'?!has(p+'.year'):!has(p+'.a1')||!has(p+'.a2')) m.push('時期・年齢'); if(!has(p+'.bud')) m.push('予算'); if(m.length) add('event',(get(p+'.what')||'イベント')+'の'+m.join('・')); }
-  const ht=get('house.type'); if(!ht) add('house','いまのお住まい'); else{ if(!ownHouse()&&ht!=='実家などで同居'&&!has('house.rent')) add('house','家賃'); if(ownHouse()&&!has('house.tax')) add('house','固定資産税'); if(!has('house.buy')) add('house',ownHouse()?'買い替えの希望':'家を買う希望'); }
-  if(wantBuy()){ if(!has('nh.price')) add('house2','買いたい金額'); if(!has('nh.t1')) add('house2','買う時期'); }
-  if(ownHouse()&&!on('hl.none')){ const m=[['hl.bal','いまのローン残高'],['hl.mon','毎月の返済'],['hl.yrs','返済期間'],['hl.start','返し始め'],['hl.r1','金利']].filter(x=>!has(x[0])).map(x=>x[1]); if(m.length) add('loan',m.join('・')+(m.length===5?'（ローンがなければ「ローンはない」）':'')); }
-  if(!cnt('dt')&&!on('dt.none')) add('debt','借入があるか（なければ「借入はない」）');
-  for(let i=0;i<cnt('dt');i++){ const p='dt.'+i,m=[['pay','毎月の返済'],['yrs','あと何年'],['bal','残高']].filter(x=>!has(p+'.'+x[0])).map(x=>x[1]); if(m.length) add('debt',(get(p+'.what')||'ローン')+'の'+m.join('・')); }
-  ps.forEach(([w,l])=>{ if(!has('sv.dep.'+w)) add('sav',nm(l,'預貯金')); });
-  const fs=get('fs.sel')||[]; if(!fs.length&&!on('fs.none')) add('fsav','積み立てているもの（なければ「していない」）'); FSAV.forEach((l,i)=>{ if(fs.includes(l)&&!['m','b','y'].some(x=>has('fs.'+i+'.'+x))) add('fsav',l+'の金額'); });
-  const pm=get('pen.mode'); if(!pm) add('pen','年金の入れ方'); ps.forEach(([w,l])=>{ if(/^a/.test(pm)){ if(!cnt('pen.a.'+w)) add('pen',nm(l,'職歴')); for(let i=0;i<cnt('pen.a.'+w);i++){ const p='pen.a.'+w+'.'+i,m=[]; if(!has(p+'.from')) m.push('いつから'); if(!has(p+'.to')&&!on(p+'.now')) m.push('いつまで'); if(!has(p+'.kind')) m.push('年金の種類'); else if(get(p+'.kind')!=='国民年金'&&!has(p+'.inc')) m.push('年収'); if(m.length) add('pen',l+'の職歴'+(i+1)+'の'+m.join('・')); } gapsOf(w).forEach(g=>add('pen',l+'の職歴：'+g+' があいています')); } if(/^b/.test(pm)&&!has('pen.b.'+w+'.kok')&&!has('pen.b.'+w+'.kos')) add('pen',nm(l,'年金額')); });
-  [...ps.map(x=>x[0]),'c'].forEach(w=>{ const q='ins.'+w; if(!cnt(q)&&!on(q+'.none')) add('ins'+w,'保険に入っているか（なければ「ない」）');
-    for(let i=0;i<cnt(q);i++){ const p=q+'.'+i,f=insF(p),m=[]; if(!has(p+'.kind')) m.push('保険の種類'); if(f.save&&!has(p+'.save')) m.push('掛け捨てか貯蓄型か'); if(f.d&&!has(p+'.xd')) m.push('死亡保険金'); if(f.m&&!has(p+'.xm')) m.push('毎月受け取る額'); if(f.a&&!has(p+'.xa')) m.push('受け取る年金'); if(!has(p+'.date')) m.push('契約した年月'); if(!has(p+'.pay')) m.push('払い方'); if(!has(p+'.prem')) m.push('保険料'); if(get(p+'.pay')!=='一括'&&!has(p+'.term')&&!has(p+'.termAge')&&!on(p+'.life')) m.push('いつまで払うか'); if(f.x&&!has(p+'.xmat')) m.push('満期金'); if(m.length) add('ins'+w,(get(p+'.kind')||'保険'+(i+1))+(get(p+'.co')?'（'+get(p+'.co')+'）':'')+'の'+m.join('・')); } });
-  if(!has('car.n')) add('car','お持ちの車'); for(let i=1;i<=cars();i++){ const m=[['insp','車検代'],['next','次の車検'],['tax','自動車税'],['iprem','自動車保険料']].filter(x=>!has('car.'+i+'.'+x[0])).map(x=>x[1]); if(m.length) add('car',i+'台目の'+m.join('・')); }
-  if(!has('cf.plan')) add('car2','車を買う予定'); else if(get('cf.plan')==='ある'&&!has('cf.1.price')) add('car2','買いたい金額');
-  const V=vis(); V.forEach(p=>{ if(p.id==='start'||p.id==='end') return; const L=collect(p).filter(o=>o.v==='あとで').map(o=>o.l); if(L.length) add(p.id,'「あとで」にした所：'+L.join('・')); });
-  return V.map(p=>({id:p.id,t:titleOf(p),m:R.filter(r=>r.id===p.id).map(r=>r.t)})).filter(x=>x.m.length);
+  /* k：その欄の名前（押したときの飛び先）。many：1つの項目に、まだの欄がいくつかあるとき */
+  const R=[], has=k=>get(k)!=='', add=(id,t,k)=>R.push({id,t,ks:[[t,k]]}), many=(id,pre,m,suf)=>{ if(m.length) R.push({id,t:(pre?pre+'の':'')+m.map(x=>x[0]).join('・')+(suf||''),pre,ks:m}); };
+  const ps=people(), nm=(l,a)=>ps.length>1?l+'の'+a:a, on=k=>(get(k)||[]).length>0, lack=(p,L)=>L.filter(x=>!has(p+x[0])).map(x=>[x[1],p+x[0]]);
+  if(!has('fam.mar')) add('fam1','パートナーがいるか、いないか','fam.mar'); else
+  ps.forEach(([w,l])=>{ if(!has('fam.'+w+'.name')) add('fam1',nm(l,'お名前'),'fam.'+w+'.name'); if(!has('fam.'+w+'.birth')) add('fam1',nm(l,'生年月日'),'fam.'+w+'.birth'); });
+  if(!has('fam.kids')) add('fam2','お子さまの人数（いない方は「0」）','fam.kids');
+  for(let i=1;i<=kids();i++) if(!has('fam.c'+i+'.birth')) add('fam2',KN[i-1]+'の生年月日','fam.c'+i+'.birth');
+  if(!has('ct.addr')) add('contact','ご住所','ct.zip'); else if(get('ct.addr')===get('ct.addr_a')&&!has('ct.addr2')) add('contact','番地・建物名','ct.addr2'); if(!has('ct.tel.h')) add('contact','お電話番号','ct.tel.h');
+  for(let i=1;i<=kids();i++){ const a=ageOf(get('fam.c'+i+'.birth')); if((a===null||a<19)&&!has('edu.'+i+'.un')) add('edu'+i,'大学・専門学校の進路（「まだわからない」でもOK）','edu.'+i+'.un'); }
+  ps.forEach(([w])=>{ const p='inc.'+w,id='inc'+w; if(!has(p+'.job')) add(id,'職業',p+'.job'); if(!has(p+'.yg')&&get(p+'.job')!=='専業主婦（夫）') add(id,'年収（または月収）',p+'.yg'); if((n(p+'.bg')||n(p+'.bnet'))&&!has(p+'.bn')) add(id,'ボーナスが年に何回か',p+'.bn'); });
+  if(get('lv.has')==='予定がある・いまお休み中'&&!cnt('lv')) add('leave','お休みの予定の中身','lv');
+  ps.forEach(([w,l])=>{ if(get('inc.'+w+'.job')==='専業主婦（夫）') return; if(!has('fut.'+w+'.ret')) add('future',nm(l,'退職したい年齢'),'fut.'+w+'.ret'); if(!has('fut.'+w+'.rtm')) add('future',nm(l,'退職金の予想（なければ0）'),'fut.'+w+'.rtm'); if(get('rh.'+w+'.want')==='働きたい') many('rehire',ps.length>1?l:'',lack('rh.'+w+'.',[['end','引退する年齢'],['inc','退職後の年収']])); });
+  many('exp','',EXP.filter(([k])=>!has('exp.'+k)&&!(k==='poc2'&&single()&&!kids())).map(x=>[x[1],'exp.'+x[0]]),'（ないものは0）');
+  if(!cnt('ev')) add('event','帰省・旅行・お祝いなど（なければ、そのままでOK）','ev');
+  for(let i=0;i<cnt('ev');i++){ const p='ev.'+i,t=get(p+'.type'),m=[]; if(!has(p+'.who')) m.push(['だれの',p+'.who']); if(!t) m.push(['いつ',p+'.type']); else if(t==='1回だけ'){ if(!has(p+'.year')) m.push(['時期',p+(evMode(p)===EVA?'.at':'.year')]); } else m.push(...lack(p+'.',[['a1','何歳から'],['a2','何歳まで']])); if(!has(p+'.bud')) m.push(['予算',p+'.bud']); many('event',get(p+'.what')||'イベント',m); }
+  const ht=get('house.type'); if(!ht) add('house','いまのお住まい','house.type'); else{ if(!ownHouse()&&ht!=='実家などで同居'&&!has('house.rent')) add('house','家賃','house.rent'); if(ownHouse()&&!has('house.tax')) add('house','固定資産税','house.tax'); if(!has('house.buy')) add('house',ownHouse()?'買い替えの希望':'家を買う希望','house.buy'); }
+  if(wantBuy()){ if(!has('nh.t1')) add('house2','買う時期','nh.t1'); if(!has('nh.price')) add('house2','買いたい金額','nh.price'); }
+  if(ownHouse()&&!on('hl.none')){ const m=lack('hl.',[['bal','いまのローン残高'],['mon','毎月の返済'],['yrs','返済期間'],['start','返し始め'],['r1','金利']]); many('loan','',m,m.length===5?'（ローンがなければ「ローンはない」）':''); }
+  if(!cnt('dt')&&!on('dt.none')) add('debt','借入があるか（なければ「借入はない」）','dt.none');
+  for(let i=0;i<cnt('dt');i++) many('debt',get('dt.'+i+'.what')||'ローン',lack('dt.'+i+'.',[['pay','毎月の返済'],['yrs','あと何年'],['bal','残高']]));
+  ps.forEach(([w,l])=>{ if(!has('sv.dep.'+w)) add('sav',nm(l,'預貯金'),'sv.dep.'+w); });
+  const fs=get('fs.sel')||[]; if(!fs.length&&!on('fs.none')) add('fsav','積み立てているもの（なければ「していない」）','fs.sel'); FSAV.forEach((l,i)=>{ if(fs.includes(l)&&!['m','b','y'].some(x=>has('fs.'+i+'.'+x))) add('fsav',l+'の金額','fs.'+i+'.m'); });
+  const pm=get('pen.mode'); if(!pm) add('pen','年金の入れ方','pen.mode'); ps.forEach(([w,l])=>{ if(/^a/.test(pm)){ const q='pen.a.'+w; if(!cnt(q)) add('pen',nm(l,'職歴'),q); for(let i=0;i<cnt(q);i++){ const p=q+'.'+i,m=[]; if(!has(p+'.from')) m.push(['いつから',p+'.from']); if(!has(p+'.to')&&!on(p+'.now')) m.push(['いつまで',p+'.to']); if(!has(p+'.kind')) m.push(['年金の種類',p+'.kind']); else if(get(p+'.kind')!=='国民年金'&&!has(p+'.inc')) m.push(['年収',p+'.inc']); many('pen',l+'の職歴'+(i+1),m); } gapsOf(w).forEach(g=>add('pen',l+'の職歴：'+g+' があいています',q)); } if(/^b/.test(pm)&&!has('pen.b.'+w+'.kok')&&!has('pen.b.'+w+'.kos')) add('pen',nm(l,'年金額'),'pen.b.'+w+'.kok'); });
+  [...ps.map(x=>x[0]),'c'].forEach(w=>{ const q='ins.'+w; if(!cnt(q)&&!on(q+'.none')) add('ins'+w,'保険に入っているか（なければ「ない」）',q+'.none');
+    for(let i=0;i<cnt(q);i++){ const p=q+'.'+i,f=insF(p),L=[['kind','保険の種類']]; if(f.save) L.push(['save','掛け捨てか貯蓄型か']); if(f.d) L.push(['xd','死亡保険金']); if(f.m) L.push(['xm','毎月受け取る額']); if(f.a) L.push(['xa','受け取る年金']); L.push(['date','契約した年月']); if(get(p+'.pay')!=='一括'&&!has(p+'.term')&&!has(p+'.termAge')&&!on(p+'.life')) L.push(['term','いつまで払うか']); L.push(['pay','払い方'],['prem','保険料']); if(f.x) L.push(['xmat','満期金']);
+      many('ins'+w,(get(p+'.kind')||'保険'+(i+1))+(get(p+'.co')?'（'+get(p+'.co')+'）':''),lack(p+'.',L)); } });
+  if(!has('car.n')) add('car','お持ちの車','car.n'); for(let i=1;i<=cars();i++) many('car',i+'台目',lack('car.'+i+'.',[['insp','車検代'],['next','次の車検'],['tax','自動車税'],['iprem','自動車保険料']]));
+  if(!has('cf.plan')) add('car2','車を買う予定','cf.plan'); else if(get('cf.plan')==='ある'&&!has('cf.1.price')) add('car2','買いたい金額','cf.1.price');
+  const V=vis(); V.forEach(p=>{ if(p.id==='start'||p.id==='end') return; const L=collect(p).filter(o=>o.v==='あとで').map(o=>[o.l,o.k]); if(L.length) R.push({id:p.id,t:'「あとで」にした所：'+L.map(x=>x[0]).join('・'),pre:'「あとで」にした所',ks:L}); });
+  return V.map(p=>{ const r=R.filter(x=>x.id===p.id); return {id:p.id,t:titleOf(p),m:r.map(x=>x.t),r}; }).filter(x=>x.m.length);
 }
 function missHtml(){
   const M=missing(); if(!M.length) return '<div class="ok noprint">🎉 大事な所は、すべて入っています！</div>';
   const B=x=>`<button type="button" class="miss" data-miss="${x.id}"><b>${esc(x.t)}　›</b>${x.m.map(esc).join('<br>')}</button>`;
   return `<div class="q noprint" style="padding-bottom:16px"><div class="t">📝 入れ忘れチェック</div><div class="hint" style="font-size:15px">まだ空いている所です。押すと、そのページへ移れます。<b>わからない所は、空けたまま送って大丈夫です。</b></div>${M.slice(0,3).map(B).join('')}${M.length>3?`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--deep);font-weight:700">ほか${M.length-3}ページを見る</summary>${M.slice(3).map(B).join('')}</details>`:''}</div>`;
 }
-function missHere(id){ const x=missing().find(z=>z.id===id); return x?`<div class="ok">📝 <b>まだの所</b><br>${x.m.map(esc).join('<br>')}</div>`:''; }
+/* チェックから来たページ：まだの所を押すと、その欄へ動く */
+function hereIn(id){
+  const x=missing().find(z=>z.id===id); if(!x) return '🎉 <b>このページは、ぜんぶ入りました！</b>';
+  const b=([t,k])=>`<button type="button" data-jump="${esc(k)}">${esc(t)}　↓</button>`;
+  return '📝 <b>まだの所</b>（押すと、その欄へ動きます）'+x.r.map(r=>(r.pre?`<div style="margin-top:8px;font-weight:700">${esc(r.pre)}</div>`:'')+`<div class="chips">${r.ks.map(b).join('')}</div>`).join('');
+}
+const missHere=id=>`<div class="ok here" id="here">${hereIn(id)}</div>`;
+const fieldOf=k=>['k','chip','ym','pick','add'].map(a=>document.querySelector(`#page [data-${a}="${k}"]`)).find(Boolean);
+let LASTJ='';
+function jumpTo(k){
+  const e=fieldOf(k); if(!e) return; LASTJ=k;
+  const f=e.closest('.f,.exp')||(e.dataset.pick||e.dataset.chip?e.parentElement:e), top=document.querySelector('.top').offsetHeight, r=f.getBoundingClientRect();
+  if(e.tagName==='INPUT') e.focus({preventScroll:true}); else if(document.activeElement) document.activeElement.blur();
+  window.scrollTo({top:Math.max(0,window.scrollY+r.top-top-Math.min(90,innerHeight*.12)),behavior:'smooth'});
+  f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); nextPill();
+}
+const leftKeys=()=>{ const x=BACK&&missing().find(z=>z.id===curId); return x?[...new Set(x.r.flatMap(r=>r.ks.map(q=>q[1])))].map(k=>[k,fieldOf(k)]).filter(q=>q[1]).sort((a,b)=>a[1].compareDocumentPosition(b[1])&4?-1:1).map(q=>q[0]):[]; };
+/* つぎに飛ぶ所：いま見ている欄より下の、まだの所。なければ上から */
+function nextKey(L){ const c=LASTJ&&fieldOf(LASTJ), rest=L.filter(k=>k!==LASTJ); return (c&&rest.find(k=>c.compareDocumentPosition(fieldOf(k))&4))||rest[0]||L[0]; }
+function nextPill(){ const b=document.getElementById('njump'), L=leftKeys(), k=nextKey(L); b.style.display=k&&LASTJ&&!(L.length===1&&k===LASTJ)?'':'none'; if(k){ b.dataset.jump=k; b.textContent='つぎの まだの所へ（あと'+L.length+'か所）'; } }
+/* 上の一覧が短くなっても、見ている場所が動かないようにする */
+function hereLive(){ const h=document.getElementById('here'); if(!h||!BACK) return; const a=h.offsetHeight; h.innerHTML=hereIn(curId); const d=h.offsetHeight-a; if(d&&h.getBoundingClientRect().bottom<innerHeight*.3) window.scrollBy(0,d); nextPill(); }
 
 const PAGES=[
  {id:'start',sec:'はじめに',dog:'base',title:'はじめに',desc:'キャッシュフロー表（これからのお金の見通し）をつくるための質問です。わかる所だけで大丈夫です。',r:()=>{
@@ -545,7 +574,7 @@ const PAGES=[
  /* 毎月の支出 */
  {id:'exp',sec:'毎月の支出',dog:'base',title:'毎月の支出',desc:'1か月あたりの金額を「万円」で。ボタンを押すと数字が入ります。家賃・住宅ローンは、あとの「住まい」で聞きます。',r:()=>{
    const tot=EXP.reduce((a,[k])=>a+n('exp.'+k),0);
-   if(MODE==='sum'){OUT.push({h:''});EXP.forEach(([k,l])=>{const v=get('exp.'+k);if(v!=='')line(l,v==='あとで'?'あとで':v+'万円／月');});if(tot)line('合計',fmt(tot)+'万円／月（年 '+fmt(tot*12)+'万円）');return '';}
+   if(MODE==='sum'){OUT.push({h:''});EXP.forEach(([k,l])=>{const v=get('exp.'+k);if(v!=='')line(l,v==='あとで'?'あとで':v+'万円／月','exp.'+k);});if(tot)line('合計',fmt(tot)+'万円／月（年 '+fmt(tot*12)+'万円）');return '';}
    return `<div class="q">${EXP.map(([k,l,s,c])=>`<div class="exp"><div class="nm">${l}${s?`<small>${s}</small>`:''}</div><div class="row"><input class="r${get('exp.'+k)==='あとで'?' later':''}" type="text" inputmode="decimal" data-k="exp.${k}" value="${get('exp.'+k)==='あとで'?'':esc(get('exp.'+k))}" placeholder="${get('exp.'+k)==='あとで'?'あとで':''}" autocomplete="off"><span class="u">万円</span><span class="yr" data-cid="${CID++}">${n('exp.'+k)?'年 '+fmt(n('exp.'+k)*12)+'万円':''}</span></div>${chipRow('exp.'+k,c,{later:true})}</div>`).join('')}</div>`+
      calc('合計（月）',tot,'万円')+calc('合計（年）',tot*12,'万円');
  }},
@@ -696,7 +725,7 @@ let curId=localStorage.getItem(KEY+'_pos')||'start';
 function render(keep){
   const list=vis();
   let idx=list.findIndex(p=>p.id===curId); if(idx<0){idx=0;curId=list[0].id;}
-  const p=list[idx], y=window.scrollY;
+  const p=list[idx], y=window.scrollY, h0=document.getElementById('here'), hh=h0?h0.offsetHeight:0;
   MODE='form';CID=0;
   let body;
   if(p.id==='end'){
@@ -729,7 +758,8 @@ function render(keep){
   nb.style.display=idx===list.length-1?'none':'';
   nb.textContent=BACK&&p.id!=='end'?'確認の画面へもどる':idx===0?'はじめる':(nxt&&nxt.id==='end'?'送る内容を確かめる':'次へ');
   localStorage.setItem(KEY+'_pos',curId);
-  window.scrollTo(0,keep?y:0);
+  const hb=document.getElementById('here'); if(keep&&hb&&hh&&y>hh) window.scrollTo(0,y+hb.offsetHeight-hh); else window.scrollTo(0,keep?y:0);
+  if(!keep) LASTJ=''; nextPill();
 }
 function updateCalcs(){
   const p=vis().find(x=>x.id===curId); if(!p||p.id==='end'||p.id==='start') return;
@@ -752,7 +782,7 @@ function updateCalcs(){
 function go(d){
   const list=vis(); let idx=list.findIndex(p=>p.id===curId);
   if(list[idx].id==='fam1'&&d>0&&!get('fam.mar')){ const el=document.querySelector('.pick'); if(el){el.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240});} toast('パートナーが「いる」か「いない」かを選んでください'); return; }
-  if(BACK){ BACK=false; if(d>0){ curId='end'; render(); return; } }
+  if(BACK){ BACK=false; LASTJ=''; if(d>0){ curId='end'; render(); return; } }
   idx=Math.max(0,Math.min(list.length-1,idx+d)); curId=list[idx].id; render();
 }
 function copy(t){
@@ -792,7 +822,7 @@ document.addEventListener('input',e=>{
   const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
   let v=e.target.value;
   if(e.target.inputMode==='decimal'){ const s=toHalf(v).replace(/[^0-9.]/g,''); if(s!==v){e.target.value=s;v=s;} e.target.classList.remove('later'); e.target.placeholder=''; }
-  set(k,v); ygHook(k); if(k==='ct.zip') zipFill(v); save(); updateCalcs();
+  set(k,v); ygHook(k); if(k==='ct.zip') zipFill(v); save(); updateCalcs(); hereLive();
 });
 document.addEventListener('click',e=>{
   const pk=e.target.closest('[data-pick]');
@@ -803,6 +833,8 @@ document.addEventListener('click',e=>{
     else set(k,String(get(k))===v?'':v);
     ygHook(k);
     save(); render(true); return; }
+  const jp=e.target.closest('[data-jump]');
+  if(jp){ jumpTo(jp.dataset.jump); return; }
   const pt=e.target.closest('[data-put]');
   if(pt){ set(pt.dataset.put,pt.dataset.v); save(); render(true); return; }
   const ms=e.target.closest('[data-miss]');
