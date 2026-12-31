@@ -448,7 +448,7 @@ function missing(){
 function missHtml(){
   const M=missing(); if(!M.length) return '<div class="ok noprint">🎉 大事な所は、すべて入っています！</div>';
   const B=x=>`<button type="button" class="miss" data-miss="${x.id}"><b>${esc(x.t)}　›</b>${x.m.map(esc).join('<br>')}</button>`;
-  return `<div class="q noprint" style="padding-bottom:16px"><div class="t">📝 入れ忘れチェック</div><div class="hint" style="font-size:15px">まだ空いている所です。押すと、そのページへ移れます。<b>わからない所は、空けたまま送って大丈夫です。</b></div>${M.slice(0,3).map(B).join('')}${M.length>3?`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--deep);font-weight:700">ほか${M.length-3}ページを見る</summary>${M.slice(3).map(B).join('')}</details>`:''}</div>`;
+  return `<div class="q noprint" style="padding-bottom:16px"><div class="t">📝 入れ忘れチェック</div><div class="hint" style="font-size:15px">まだ空いている所です。押すと、そのページへ移れます。<b>わからない所や、答えたくない所は、空けたまま送って大丈夫です。</b></div>${M.slice(0,3).map(B).join('')}${M.length>3?`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--deep);font-weight:700">ほか${M.length-3}ページを見る</summary>${M.slice(3).map(B).join('')}</details>`:''}</div>`;
 }
 /* チェックから来たページ：まだの所を押すと、その欄へ動く */
 function hereIn(id){
@@ -474,7 +474,7 @@ function nextPill(){ const b=document.getElementById('njump'), L=leftKeys(), k=n
 function hereLive(){ const h=document.getElementById('here'); if(!h||!BACK) return; const a=h.offsetHeight; h.innerHTML=hereIn(curId); const d=h.offsetHeight-a; if(d&&h.getBoundingClientRect().bottom<innerHeight*.3) window.scrollBy(0,d); nextPill(); }
 
 const PAGES=[
- {id:'start',sec:'はじめに',dog:'base',title:'はじめに',desc:'キャッシュフロー表（これからのお金の見通し）をつくるための質問です。わかる所だけで大丈夫です。',r:()=>{
+ {id:'start',sec:'はじめに',dog:'base',title:'はじめに',desc:'キャッシュフロー表（これからのお金の見通し）をつくるための質問です。<b>わからない所や、答えたくない所は、空けたままで大丈夫です。</b>',r:()=>{
    if(MODE==='sum') return '';
    return `<div class="safe"><span>🔒</span><div><b>キャッシュフロー表をつくるため、お名前・ご住所・ご連絡先もおうかがいします。</b><br>入れた内容は、送るまでこの端末の中だけに保存されます。最後に「送る」を押したときだけ、杉浦に届きます。ライフプランの作成とご相談のためだけに使い、ほかの目的には使いません。</div></div>
     <div class="ok">📋 あると便利なもの：源泉徴収票、ねんきん定期便、保険証券、ローンの返済予定表、通帳<br>⏱ 少し長いので、途中でやめても大丈夫。次に開くと続きから入れられます。</div>`;
